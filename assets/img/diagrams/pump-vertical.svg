@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" font-family="Malgun Gothic, Noto Sans KR, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+  <defs>
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#64748b" stroke-width="1"/>
+    </pattern>
+    <pattern id="concrete" width="14" height="14" patternUnits="userSpaceOnUse">
+      <rect width="14" height="14" fill="#e7e5e4"/>
+      <circle cx="3" cy="4" r="1" fill="#a8a29e"/><circle cx="10" cy="9" r="1.3" fill="#a8a29e"/><path d="M6 12 l2 -2 l1 2z" fill="#a8a29e"/>
+    </pattern>
+    <pattern id="fins" width="10" height="10" patternUnits="userSpaceOnUse">
+      <rect width="10" height="10" fill="#dbe4f3"/><line x1="5" y1="0" x2="5" y2="10" stroke="#7b8fb3" stroke-width="2"/>
+    </pattern>
+    <pattern id="finsH" width="10" height="10" patternUnits="userSpaceOnUse">
+      <rect width="10" height="10" fill="#dbe4f3"/><line x1="0" y1="5" x2="10" y2="5" stroke="#7b8fb3" stroke-width="2"/>
+    </pattern>
+    <pattern id="lam" width="6" height="6" patternUnits="userSpaceOnUse">
+      <rect width="6" height="6" fill="#cbd5e1"/><line x1="3" y1="0" x2="3" y2="6" stroke="#475569" stroke-width=".8"/>
+    </pattern>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#334155"/>
+    </marker>
+    <marker id="flow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#2563eb"/>
+    </marker>
+    <marker id="dot" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5">
+      <circle cx="5" cy="5" r="4" fill="#334155"/>
+    </marker>
+  </defs>
+  <style>
+    .ln{stroke:#1f2937;stroke-width:1.6;fill:none}
+    .thin{stroke:#334155;stroke-width:1;fill:none}
+    .hid{stroke:#475569;stroke-width:1.1;fill:none;stroke-dasharray:6 4}
+    .cl{stroke:#dc2626;stroke-width:.9;fill:none;stroke-dasharray:18 4 3 4}
+    .mot{fill:#e0e7ff;stroke:#1f2937;stroke-width:1.6}
+    .pmp{fill:#cfe3fb;stroke:#1f2937;stroke-width:1.8}
+    .stl{fill:#e5e7eb;stroke:#1f2937;stroke-width:1.5}
+    .stl2{fill:#d1d5db;stroke:#1f2937;stroke-width:1.5}
+    .pipe{fill:#eef2f7;stroke:#1f2937;stroke-width:1.5}
+    .flg{fill:#9ca3af;stroke:#1f2937;stroke-width:1.2}
+    .water{fill:#bfdbfe;opacity:.55}
+    .ins{fill:#fff;stroke:#1f2937;stroke-width:1.3}
+    .lbl{font:600 13px "Malgun Gothic","Noto Sans KR",sans-serif;fill:#111827;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+    .lbl2{font:11px "Malgun Gothic","Noto Sans KR",sans-serif;fill:#374151;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+    .dim{font:11px Consolas,monospace;fill:#334155}
+    .ttl{font:700 14px "Malgun Gothic","Noto Sans KR",sans-serif;fill:#111827}
+    .ldr{stroke:#334155;stroke-width:.9;fill:none}
+  </style>
+<rect width="1000" height="600" fill="#ffffff"/>
+  <g transform="translate(690,528)">
+    <rect width="300" height="62" class="ins"/>
+    <line x1="0" y1="24" x2="300" y2="24" class="thin"/><line x1="190" y1="24" x2="190" y2="62" class="thin"/>
+    <text x="10" y="17" class="ttl">수직 터빈펌프 (PPVT) — 단면도</text>
+    <text x="10" y="40" class="lbl2">대표 도면 (가상, 교체 예정)</text>
+    <text x="10" y="55" class="lbl2">My 발전소 · 계측 위치 표시용</text>
+    <text x="198" y="40" class="dim">DWG PPVT-001</text>
+    <text x="198" y="55" class="dim">SCALE NTS</text>
+  </g>
+  <!-- 취수조(섬프) -->
+  <rect x="180" y="300" width="22" height="290" fill="url(#concrete)" stroke="#57534e"/>
+  <rect x="618" y="300" width="22" height="290" fill="url(#concrete)" stroke="#57534e"/>
+  <rect x="180" y="578" width="460" height="16" fill="url(#concrete)" stroke="#57534e"/>
+  <rect x="202" y="385" width="416" height="193" class="water"/>
+  <path d="M202 385 q13 -6 26 0 t26 0 t26 0 t26 0 t26 0 t26 0 t26 0 t26 0 t26 0 t26 0 t26 0 t26 0 t26 0 t26 0 t26 0 t26 0" fill="none" stroke="#2563eb" stroke-width="1.4"/>
+  <path d="M560 372 l8 10 l8 -10z" fill="none" stroke="#2563eb" stroke-width="1.4"/>
+  <text x="582" y="378" class="lbl2" fill="#1d4ed8">정상 수위</text>
+  <!-- 운전 바닥·솔플레이트 -->
+  <rect x="120" y="280" width="540" height="22" fill="url(#concrete)" stroke="#57534e"/>
+  <rect x="300" y="268" width="200" height="12" class="stl2"/>
+  <!-- 컬럼 파이프 -->
+  <rect x="377" y="302" width="46" height="170" class="pipe"/>
+  <rect x="368" y="352" width="64" height="9" class="flg"/><rect x="368" y="420" width="64" height="9" class="flg"/>
+  <line x1="400" y1="302" x2="400" y2="560" class="hid"/>
+  <!-- 보울 어셈블리 (2단) -->
+  <path d="M377 472 L 352 490 L 352 512 L 377 522 L 352 532 L 352 552 L 377 562 L 423 562 L 448 552 L 448 532 L 423 522 L 448 512 L 448 490 L 423 472 Z" class="pmp"/>
+  <g class="hid"><path d="M372 500 q28 -14 56 0"/><path d="M372 545 q28 -14 56 0"/></g>
+  <!-- 흡입 벨·스트레이너 -->
+  <path d="M377 562 L 340 585 L 460 585 L 423 562 Z" class="pmp"/>
+  <g class="thin"><line x1="350" y1="580" x2="450" y2="580"/></g>
+  <line x1="400" y1="600" x2="400" y2="588" stroke="#2563eb" stroke-width="2.5" marker-end="url(#flow)"/>
+  <!-- 토출 헤드 -->
+  <path d="M318 268 L 330 180 L 470 180 L 482 268 Z" class="stl"/>
+  <rect x="350" y="196" width="40" height="52" rx="4" fill="#fff" stroke="#1f2937"/>
+  <rect x="410" y="196" width="40" height="52" rx="4" fill="#fff" stroke="#1f2937"/>
+  <rect x="392" y="190" width="16" height="78" class="stl2"/>
+  <rect x="386" y="214" width="28" height="16" fill="#fef9c3" stroke="#a16207"/>
+  <!-- 토출 노즐·배관 -->
+  <rect x="482" y="205" width="130" height="44" class="pmp"/>
+  <rect x="612" y="196" width="12" height="62" class="flg"/><rect x="624" y="196" width="12" height="62" class="flg"/>
+  <rect x="636" y="205" width="300" height="44" class="pipe"/>
+  <line x1="650" y1="227" x2="730" y2="227" stroke="#2563eb" stroke-width="2.5" marker-end="url(#flow)"/>
+  <rect x="790" y="196" width="60" height="62" rx="4" fill="#dcfce7" stroke="#1f2937"/>
+  <text x="820" y="232" text-anchor="middle" class="dim">MAG</text>
+  <path d="M820 196 v-26" class="ln"/><rect x="798" y="146" width="44" height="24" rx="3" fill="#dcfce7" stroke="#1f2937"/>
+  <text x="820" y="163" text-anchor="middle" class="dim">FT</text>
+  <path d="M700 205 v-30" class="ln"/><circle cx="700" cy="160" r="15" class="ins"/><path d="M700 160 l8 -6" class="ln"/>
+  <!-- 전동기 (수직) -->
+  <rect x="322" y="168" width="156" height="12" class="stl2"/>
+  <rect x="330" y="50" width="140" height="118" fill="url(#finsH)" stroke="#1f2937" stroke-width="1.6"/>
+  <path d="M322 50 L 340 26 L 460 26 L 478 50 Z" class="stl"/>
+  <rect x="470" y="80" width="46" height="44" rx="3" class="mot"/>
+  <path d="M516 102 h30" class="ln"/>
+  <text x="400" y="114" text-anchor="middle" class="lbl">수직 전동기</text>
+  <!-- 센서 -->
+  <g fill="#fca5a5" stroke="#1f2937"><rect x="318" y="186" width="12" height="12"/><rect x="306" y="244" width="12" height="12"/><rect x="470" y="186" width="12" height="12"/><rect x="226" y="410" width="10" height="20"/></g>
+  <line x1="231" y1="302" x2="231" y2="410" class="thin"/>
+  <!-- 중심선 -->
+  <line x1="400" y1="15" x2="400" y2="598" class="cl"/>
+  <line x1="470" y1="227" x2="960" y2="227" class="cl"/>
+  <!-- 치수 -->
+  <line x1="680" y1="280" x2="680" y2="585" class="thin" marker-start="url(#arr)" marker-end="url(#arr)"/>
+  <text x="688" y="440" class="dim">설치 깊이 6.5 m (가상)</text>
+  <!-- 부품 명칭 -->
+  <path d="M462 32 L 500 22" class="ldr"/><text x="505" y="26" class="lbl">레인 커버</text>
+  <path d="M516 100 L 560 90" class="ldr"/><text x="565" y="94" class="lbl">단자함</text>
+  <path d="M330 240 L 250 230" class="ldr"/><text x="150" y="226" class="lbl">토출 헤드</text>
+  <path d="M398 222 L 260 175" class="ldr"/><text x="150" y="172" class="lbl2">축 커플링</text>
+  <path d="M377 330 L 300 330" class="ldr"/><text x="215" y="326" class="lbl">컬럼 파이프</text>
+  <path d="M450 500 L 520 480" class="ldr"/><text x="525" y="484" class="lbl">보울 어셈블리 (임펠러 2단)</text>
+  <path d="M455 580 L 520 555" class="ldr"/><text x="525" y="560" class="lbl">흡입 벨</text>
+  <text x="860" y="190" class="lbl">토출 →</text>
+  <text x="125" y="275" class="lbl2">운전 바닥</text>
+  <text x="212" y="572" class="lbl2">취수조 (해수)</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpkNTYyY2MxZC02ODg5LTQ5ODgtOTM3Mi1kYmYyOTc1ODcxNjcAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaLIEjO/3XN6mZYeoI/0wRWEAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDoxZTNiYzg1YS0xNWE4LTQ0YzUtODJiYS1iZjJiY2EzN2E1YzhscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNogcuchF8zh7r+0L1o51VcDQAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFgghP9GflMrscEiC2xfVcdPxUqP1EFrM/5M/ZBOroY+ulCkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaOKpdbpeIYPS94H1z/rGWMMAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYINftogDw6TUDMR0EnUS0yStu7N6IWDtA/oXUuj6KprQ1ZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GSGUZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmQ1NjJjYzFkLTY4ODktNDk4OC05MzcyLWRiZjI5NzU4NzE2Ny9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmUwMDFmNjdmLWZkMzQtNGFkZC05NmExLTU4MzZhY2U0MjAzOXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCCE/0Z+UyuxwSILbF9Vx0/FSo/UQWsz/kz9kE6uhj66UKJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggFpxnYzKY2nqF0CP8vV5ludWHpX1Kt6fvE6ZJExpGmVuiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFgg2QtvVhgxGrropTBSwhGziimT4rP1ERmQeO2E0J7b8Wx0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQCxbYqs37DFnFtrJAJ+2KBKzqA9O0ePD5cKZND3AkmxgB/S1CSenf3xiC8WC2lunVH75GXAHOckw1OJSR7GNJBU=</c2pa:manifest></metadata></svg>

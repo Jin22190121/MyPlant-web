@@ -1,0 +1,48 @@
+/* layout.css — 화면 골격: 상단 헤더 + 좌측 메뉴 + 본문, 그리고 본문 안의 그리드 */
+.app {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 0;
+  grid-template-rows: var(--header-height) 1fr;
+  grid-template-areas: "header header" "main sidebar";
+  height: 100vh;
+  background: var(--app-bg);
+}
+.app__header  { grid-area: header; position: relative; z-index: 30; }
+.app__main    { grid-area: main; overflow-y: auto; padding: var(--space-5) 28px; min-width: 0; }
+.app__main > * { max-width: var(--content-max-width); margin-inline: auto; }
+
+/* 내 기기 목록 (서랍): 기본 숨김 → 상단 '내 기기' 캡슐로 열면 오른쪽에서 본문 위로 덮어 열림 */
+.app__sidebar {
+  position: fixed; top: var(--header-height); right: 0; bottom: 0; width: var(--drawer-width); z-index: 25;
+  transform: translateX(102%); transition: transform .22s ease; visibility: hidden;
+}
+.app.is-drawer-open .app__sidebar { transform: none; visibility: visible; }
+.app__scrim { position: fixed; inset: var(--header-height) 0 0 0; background: rgba(15, 23, 42, .42); z-index: 20; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.app.is-drawer-open:not(.is-drawer-pinned) .app__scrim { opacity: 1; pointer-events: auto; }
+/* 📌 고정: 오른쪽 칸으로 자리를 잡음 */
+.app.is-drawer-pinned { grid-template-columns: minmax(0, 1fr) var(--drawer-width); }
+.app.is-drawer-pinned .app__sidebar { position: static; grid-area: sidebar; transform: none; visibility: visible; width: auto; min-height: 0; transition: none; }
+@media (prefers-reduced-motion: reduce) { .app__sidebar, .app__scrim { transition: none; } }
+
+/* 페이지 머리 (제목 + 우측 동작 버튼) */
+.page-header {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--space-4); margin-bottom: var(--space-5);
+}
+.page-header h1 { margin: 0; }
+
+/* 본문 그리드: class="grid grid--4" 처럼 사용 */
+.grid { display: grid; gap: var(--space-4); margin-bottom: var(--space-4); }
+.grid--2 { grid-template-columns: repeat(2, 1fr); }
+.grid--3 { grid-template-columns: repeat(3, 1fr); }
+.grid--4 { grid-template-columns: repeat(4, 1fr); }
+.span-2 { grid-column: span 2; }
+
+/* 화면이 좁을 때 (노트북 이하) */
+@media (max-width: 1100px) {
+  .grid--3, .grid--4 { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 760px) {
+  .grid--2, .grid--3, .grid--4 { grid-template-columns: 1fr; }
+  .span-2 { grid-column: auto; }
+}

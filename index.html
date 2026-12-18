@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My 발전소</title>
+  <link rel="icon" href="assets/img/logo.svg">
+
+  <!-- 스타일: 순서 유지 (토큰 → 기본 → 골격 → 부품 → 페이지별) -->
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/layout.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body>
+  <!-- 화면 골격: 상단 바(주 메뉴) / 내 기기 목록(서랍, 기본 숨김) / 본문(#page 에 각 페이지가 그려짐) -->
+  <div class="app" id="app">
+    <header class="app__header" id="header"></header>
+    <aside class="app__sidebar" id="sidebar"></aside>
+    <div class="app__scrim" id="drawer-scrim" aria-hidden="true"></div>
+    <main class="app__main"><div id="page" class="page"></div></main>
+  </div>
+
+  <!-- ① 외부 라이브러리 (vendor/ 에 추가 시 여기) -->
+
+  <!-- ② 설정·핵심 -->
+  <script src="js/config.js"></script>
+  <script src="js/core/utils.js"></script>
+  <script src="js/core/store.js"></script>
+  <script src="js/core/api.js"></script>
+  <script src="js/core/router.js"></script>
+  <script src="js/core/judge.js"></script>
+
+  <!-- ③ 목업 데이터 (백엔드 연동 후 제거 가능) -->
+  <script src="mock/plants.js"></script>
+  <script src="mock/equipment.js"></script>
+  <script src="mock/users.js"></script>
+  <script src="mock/alarms.js"></script>
+  <script src="mock/pump-performance.js"></script>
+  <script src="mock/measurements.js"></script>
+  <script src="mock/failure-history.js"></script>
+  <script src="mock/failure-modes.js"></script>
+  <script src="mock/cases.js"></script>
+  <script src="mock/ai-demo.js"></script>
+
+  <!-- ④ 공통 컴포넌트 (icons.js 가 맨 앞: 다른 부품이 아이콘을 씀) -->
+  <script src="js/components/icons.js"></script>
+  <script src="js/components/statusBadge.js"></script>
+  <script src="js/components/card.js"></script>
+  <script src="js/components/kpiCard.js"></script>
+  <script src="js/components/dataTable.js"></script>
+  <script src="js/components/chartBox.js"></script>
+  <script src="js/components/statusTile.js"></script>
+  <script src="js/components/toast.js"></script>
+  <script src="js/components/svgChart.js"></script>
+  <script src="js/components/equipmentDiagram.js"></script>
+  <script src="js/components/trendModal.js"></script>
+  <script src="js/components/caseUi.js"></script>
+  <script src="js/components/header.js"></script>
+  <script src="js/components/sidebar.js"></script>
+
+  <!-- ⑤ 페이지 (새 페이지는 js/pages/_template.js 를 복사해서 만들고 여기에 한 줄 추가) -->
+  <script src="js/pages/dashboard.js"></script>
+  <script src="js/pages/my-equipment.js"></script>
+  <script src="js/pages/equipment-list.js"></script>
+  <script src="js/pages/equipment-detail.js"></script>
+  <!-- 기기감시: 화면 틀 + 탭 (탭 하나 = 파일 하나: 모두보기·기본개요·상시·분기·성능·이력) -->
+  <script src="js/pages/equipment-status.js"></script>
+  <script src="js/pages/equipment-status/overview.js"></script>
+  <script src="js/pages/equipment-status/tab-daily.js"></script>
+  <script src="js/pages/equipment-status/tab-quarterly.js"></script>
+  <script src="js/pages/equipment-status/tab-performance.js"></script>
+  <script src="js/pages/equipment-status/tab-all.js"></script>
+  <script src="js/pages/equipment-status/tab-cases.js"></script>
+  <script src="js/pages/performance.js"></script>
+  <script src="js/pages/alarms.js"></script>
+  <!-- AI검색: 대화형 고장 분석 (시연용, mock/ai-demo.js) -->
+  <script src="js/pages/ai-search.js"></script>
+  <!-- 이력관리: 목록 · 상세(처리) · 보고서(건별·기간) -->
+  <script src="js/pages/cases.js"></script>
+  <script src="js/pages/case-detail.js"></script>
+  <script src="js/pages/case-report.js"></script>
+  <script src="js/pages/settings.js"></script>
+  <script src="js/pages/styleguide.js"></script>
+
+  <!-- ⑥ 시작 -->
+  <script src="js/app.js"></script>
+</body>
+</html>

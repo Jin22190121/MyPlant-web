@@ -1,0 +1,148 @@
+/* =========================================================
+   tokens.css — 디자인 토큰 (색상·글꼴·간격·모서리·그림자)
+   ---------------------------------------------------------
+   * UX/UI 협의로 "보는 느낌"을 바꿀 때는 이 파일만 고치는 것이 원칙.
+   * 다른 CSS·JS에서는 색상값(#hex)을 직접 쓰지 말고 var(--토큰)만 사용.
+   * 토큰을 추가·변경하면 docs/decisions.md 에 한 줄 기록.
+   ========================================================= */
+:root {
+  /* --- 브랜드 --- */
+  --color-primary: #4f46e5;       /* 남보라 (2026-12-18 색감 개편) */
+  --color-primary-hover: #4338ca;
+  --color-primary-weak: #eef2ff;
+  --grad-primary: linear-gradient(135deg, #4f46e5, #2563eb);   /* 선택된 탭·주요 버튼 */
+  --glow-primary: 0 6px 16px rgba(79, 70, 229, .32);
+
+  /* --- 상단 바 (진한 남색 그라데이션, 밝은·어두운 테마 공통) --- */
+  --header-bg: radial-gradient(600px 120px at 20% -40%, rgba(56, 189, 248, .35), transparent 70%),
+               linear-gradient(90deg, #0b1430, #111c47 50%, #1e2f7a);
+  --header-fg: #ffffff;
+  --header-fg-muted: rgba(226, 232, 255, .72);
+  --header-glass: rgba(255, 255, 255, .07);
+  --header-glass-border: rgba(255, 255, 255, .14);
+
+  /* --- Dashboard '오늘 할 일' 카드 --- */
+  --hero-bg: radial-gradient(500px 200px at 100% 0%, rgba(56, 189, 248, .35), transparent 70%),
+             linear-gradient(120deg, #312e81, #4338ca 45%, #2563eb);
+
+  /* --- 바탕·글자 --- */
+  --color-bg: #f4f6fb;          /* 화면 바탕 */
+  --app-bg: radial-gradient(900px 420px at 0% 0%, #e0e7ff 0%, transparent 60%),
+            radial-gradient(700px 400px at 100% 100%, #e0f2fe 0%, transparent 60%), var(--color-bg);
+  --color-surface: #ffffff;     /* 카드·패널 */
+  --color-surface-alt: #f8fafc; /* 표 머리글, 보조 영역 */
+  --color-border: #e3e8f2;
+  --color-text: #0f172a;
+  --color-text-muted: #64748b;
+  --color-text-inverse: #ffffff;
+
+  /* --- 기기 상태 (서비스 전체에서 같은 의미로만 사용) --- */
+  --status-normal: #16a34a;       /* 정상 */
+  --status-normal-bg: #dcfce7;
+  --status-caution: #d97706;      /* 주의 */
+  --status-caution-bg: #fef3c7;
+  --status-alarm: #dc2626;        /* 경보 */
+  --status-alarm-bg: #fee2e2;
+  --status-unknown: #6b7280;      /* 데이터 없음·정지 */
+  --status-unknown-bg: #e5e7eb;
+
+  /* --- 대시보드 상태 타일 (위험할수록 진하게: 경보·주의는 꽉 찬 색, 정상은 옅게) --- */
+  --tile-alarm-bg: linear-gradient(145deg, #fb7185 0%, #e11d48 45%, #b91c1c 100%);
+  --tile-alarm-fg: #ffffff;
+  --tile-alarm-glow: 0 10px 24px rgba(225, 29, 72, .32);
+  --tile-caution-bg: linear-gradient(145deg, #fcd34d 0%, #fb923c 100%);
+  --tile-caution-fg: #1f1300;
+  --tile-caution-glow: 0 10px 24px rgba(249, 115, 22, .26);
+  --tile-normal-bg: linear-gradient(145deg, #ffffff, #effcf6);
+  --tile-normal-fg: #064e3b;
+  --tile-normal-border: #c7f0de;
+  --tile-unknown-bg: #f1f3f5;
+  --tile-unknown-fg: #6b7280;
+  --tile-unknown-border: #cbd2d9;
+  --tile-min-width: 160px;
+
+  /* --- 차트 (js/components/svgChart.js) --- */
+  --chart-1: #2563eb;   /* 기본 계열 / 시험성적서 */
+  --chart-2: #9333ea;   /* 설계성적서 */
+  --chart-3: #0d9488;
+  --chart-grid: #e5e7eb;
+  --chart-band: rgba(22, 163, 74, .12); /* 정상범위 띠 */
+  --chart-current: #dc2626;             /* 현재 운전점 */
+  --chart-history: rgba(37, 99, 235, .35); /* 과거 운전점 */
+  --chart-event: #d97706;               /* 고장·정비 이벤트 선 */
+
+  /* --- 이력관리 처리 상태 (js/components/caseUi.js) --- */
+  --case-info: #2563eb;        /* 지속 모니터링·조치 진행 */
+  --case-info-bg: #dbeafe;
+  --case-approve: #7c3aed;     /* 파트장 승인 대기 */
+  --case-approve-bg: #ede9fe;
+  --case-done: #475569;        /* 종결 */
+  --case-done-bg: #e2e8f0;
+
+  /* --- 글꼴 --- */
+  --font-sans: "Pretendard", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+  --font-mono: "D2Coding", Consolas, monospace;
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-md: 14px;   /* 본문 기본 */
+  --fs-lg: 16px;
+  --fs-xl: 20px;
+  --fs-2xl: 28px;  /* KPI 숫자 */
+  --fw-regular: 400;
+  --fw-bold: 700;
+
+  /* --- 간격 (4px 단위) --- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* --- 모서리·그림자 --- */
+  --radius-sm: 4px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, .04), 0 10px 28px rgba(30, 41, 99, .07);
+
+  /* --- 레이아웃 치수 --- */
+  --header-height: 64px;
+  --drawer-width: 312px;   /* 내 기기 목록 (서랍) */
+  --content-max-width: 1600px;
+}
+
+/* 어두운 테마 (상황실·야간 근무용 후보). <html data-theme="dark"> 로 전환 */
+[data-theme="dark"] {
+  --color-bg: #0b1222;
+  --app-bg: radial-gradient(900px 420px at 0% 0%, rgba(79, 70, 229, .18) 0%, transparent 60%), var(--color-bg);
+  --color-primary: #818cf8;
+  --color-primary-hover: #a5b4fc;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, .3), 0 10px 28px rgba(0, 0, 0, .25);
+  --color-surface: #1e293b;
+  --color-surface-alt: #172033;
+  --color-border: #334155;
+  --color-text: #e2e8f0;
+  --color-text-muted: #94a3b8;
+  --color-primary-weak: #272a63;
+  --status-normal-bg: #14532d;
+  --status-caution-bg: #78350f;
+  --status-alarm-bg: #7f1d1d;
+  --status-unknown-bg: #374151;
+  --tile-normal-bg: linear-gradient(145deg, #10291e, #0d2219);
+  --tile-normal-fg: #86efac;
+  --tile-normal-border: #166534;
+  --tile-unknown-bg: #1f2937;
+  --tile-unknown-fg: #9ca3af;
+  --tile-unknown-border: #4b5563;
+  --chart-1: #60a5fa;
+  --chart-2: #c084fc;
+  --chart-grid: #334155;
+  --chart-band: rgba(74, 222, 128, .12);
+  --chart-history: rgba(96, 165, 250, .4);
+  --case-info: #93c5fd;
+  --case-info-bg: #1e3a8a;
+  --case-approve: #c4b5fd;
+  --case-approve-bg: #4c1d95;
+  --case-done: #cbd5e1;
+  --case-done-bg: #334155;
+}
