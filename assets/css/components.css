@@ -417,3 +417,39 @@ tr.is-clickable:hover td { background: var(--color-primary-weak); }
 .diag-map__here { font-size: var(--fs-xs); }
 .nowrap { white-space: nowrap; }
 .table tr.row--cleared td { color: var(--color-text-muted); }
+
+/* ---- 예측감시 차트 (js/components/predictChart.js) ---- */
+.pc { width: 100%; height: auto; display: block; }
+.pc-grid { stroke: var(--chart-grid); stroke-width: 1; }
+.pc-grid--v { stroke-dasharray: 2 3; }
+.pc-tick { font-size: 10px; fill: var(--color-text-muted); }
+.pc-tick--caution { fill: var(--status-caution); }
+.pc-tick--alarm { fill: var(--status-alarm); }
+.pc-band2 { fill: var(--predict-band2); }
+.pc-band3 { fill: var(--predict-band3); }
+.pc-mu { fill: none; stroke: var(--predict-mu); stroke-width: 1.6; stroke-dasharray: 5 4; }
+.pc-act { fill: none; stroke: var(--predict-act); stroke-width: 1.4; }
+.pc-dot--caution { fill: var(--status-caution); }
+.pc-dot--alarm { fill: var(--status-alarm); }
+.pc-ref { stroke-width: 1; stroke-dasharray: 4 3; }
+.pc-ref--caution { stroke: var(--status-caution); }
+.pc-ref--alarm { stroke: var(--status-alarm); }
+.pc-ref--zero { stroke: var(--color-text-muted); stroke-dasharray: none; opacity: .5; }
+.pc-bar--normal { fill: var(--predict-mu); opacity: .55; }
+.pc-bar--caution { fill: var(--status-caution); }
+.pc-bar--alarm { fill: var(--status-alarm); }
+.pc-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--fs-xs); color: var(--color-text-muted); margin-bottom: 4px; }
+.pc-legend > span { display: inline-flex; align-items: center; gap: 5px; }
+.pc-lg { display: inline-block; width: 16px; height: 10px; }
+.pc-lg--act { height: 2px; background: var(--predict-act); }
+.pc-lg--mu { height: 0; border-top: 2px dashed var(--predict-mu); }
+.pc-lg--b2 { background: var(--predict-band2); }
+.pc-lg--b3 { background: var(--predict-band3); }
+.pc-lg--c, .pc-lg--a { width: 8px; height: 8px; border-radius: 50%; background: var(--status-caution); }
+.pc-lg--a { background: var(--status-alarm); }
+
+/* 타일의 '예측' 표시 (예측감시 참고 판정, 타일 색과 별개) */
+.tile__pred { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 800; padding: 1px 7px; border-radius: 999px; background: var(--predict); color: #fff; }
+.tile__pred i { width: 6px; height: 6px; border-radius: 50%; background: var(--status-caution); box-shadow: 0 0 0 1.5px rgba(255,255,255,.85); }
+.tile__pred--alarm i { background: var(--status-alarm); }
+.hdr-menu__link--sub { padding-left: 28px; font-size: var(--fs-sm); }

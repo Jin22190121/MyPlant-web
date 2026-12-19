@@ -76,6 +76,7 @@
    *  dcaution: 상시감시만 주의     — 몇 시간 전 2.5σ 만큼 변함 (2σ 초과·3σ 이하)
    *  qtrend : 분기감시만 이상(추세) — 3개월 동안 꾸준히 증가하지만 아직 경보범위(2σ) 안
    *  qfreq  : 분기감시만 이상(다빈도) — 분기 중 30일 넘게 간헐 경보, 최근 며칠은 정상으로 돌아옴
+   *  gpr    : 예측감시만 이상 — 최근 2일 동안 운전조건(해수온도 낮음)으로 내려가야 할 값이 그대로 → 고정 범위(μ±2σ) 안이라 상시감시는 정상
    * 효과: ['ramp', 'lo'|'hi', 설계한계 배율] · ['step', 'lo'|'hi', 설계한계 배율] · ['stepSigma', σ배] · ['trend', σ배] · ['freq', σ배]
    */
   const EFFECTS = {
@@ -85,6 +86,7 @@
       dcaution: { TB: ['stepSigma', 2.5] },
       qtrend: { VP1: ['trend', 1.5], TB: ['trend', 1.5] },
       qfreq: { VP1: ['freq', 4], VP2: ['freq', 4] },
+      gpr: { TB: ['gpr', 0.036] }, // [모드, 잔차 크기(span 비율)] — 이 태그는 운전조건 영향 3배 (cycScale)
     },
     motor: {
       both: { TW: ['ramp', 'hi', 1.12], TDE: ['ramp', 'hi', 0.97] },
@@ -94,6 +96,7 @@
       qfreq: { VDE: ['freq', 4] },
     },
   };
+  const GPR_PHASE = 0; // gpr 사례 태그의 주기 위상 보정 (현재 시각에 '운전조건상 낮아야 할 때'가 되도록)
   const RAMP_DAYS = 60, STEP_HOURS = 3, TREND_DAYS = 90, FREQ_FROM = 88, FREQ_TO = 5;
 
   /* ---------- 의사난수 (기기마다 고정) ---------- */
@@ -122,19 +125,34 @@
         const day = Math.floor(t / D);
         return daysAgo <= FREQ_FROM && daysAgo >= FREQ_TO && (day % 5 < 2 || rng(seedOf(e.seed + ':' + day))() < 0.4) ? e.amp : 0; // 5일 중 2일 + 무작위
       }
+      case 'gpr': { // 최근 2일: 운전조건상 내려가야 할 때도 덜 내려감. 고정 범위(μ±2σ) 안에 머물도록 상한을 둠
+        if (daysAgo > 2) return 0;
+        const ramp = Math.min(1, (2 - daysAgo) / 0.5);
+        const { cyc } = partsAt(e.eq, point, t);
+        const cap = 1.75 * e.sigma - (cyc + 0.015) * point.span; // 상시감시 경보범위 안 (잡음 최대치 포함)
+        return ramp * Math.max(0, Math.min(e.amp, cap));
+      }
       default: return 0;
     }
   }
 
   /** 원시 시계열 (상태와 무관하게 계산) — 같은 시각은 항상 같은 값 */
+  /** 시각 t 의 값 구성: cyc = 운전조건(외부환경)에 따른 주기 변화, noise = 측정 잡음 (span 대비 비율) */
+  function partsAt(eq, point, t) {
+    const seed = seedOf(eq.id + point.key);
+    const ph = (seed % 1000) / 159 + (point.cycPhase || 0);
+    const k = point.cycScale || 1; // 운전조건 영향이 큰 태그 (gpr 사례)
+    return {
+      cyc: k * (Math.sin((t / D) * 2 * Math.PI + ph) * 0.012 + Math.sin((t / (7 * D)) * 2 * Math.PI + ph * 2) * 0.01),
+      noise: (rng(seed ^ Math.floor(t / H))() - 0.5) * 0.03,
+    };
+  }
+
   function rawSeries(eq, point, from, to, maxPoints) {
     const step = Math.max(H, Math.ceil((to - from) / maxPoints / H) * H);
-    const seed = seedOf(eq.id + point.key);
-    const ph = (seed % 1000) / 159;
     const out = [];
     for (let t = Math.ceil(from / step) * step; t <= Math.min(to, NOW); t += step) {
-      const cyc = Math.sin((t / D) * 2 * Math.PI + ph) * 0.012 + Math.sin((t / (7 * D)) * 2 * Math.PI + ph * 2) * 0.01;
-      const noise = (rng(seed ^ Math.floor(t / H))() - 0.5) * 0.03;
+      const { cyc, noise } = partsAt(eq, point, t);
       let v = point.base + effectAt(point, t) + point.span * (cyc + noise);
       if (t === NOW && point.value != null) v = point.value; // 현재값과 일치
       out.push([t, +v.toFixed(point.digits + 1)]);
@@ -180,6 +198,7 @@
         span: hi - lo || Math.abs(base) || 1,
         effect: null,
       };
+      if (eff[t.key] && eff[t.key][0] === 'gpr') { p.cycScale = 3; p.cycPhase = GPR_PHASE; }
       // 기준기간 통계 → 경보범위 (효과는 기준기간에 0 이라 먼저 계산해도 됨)
       const bl = rawSeries(eq, p, NOW - ta.baselineFromDaysAgo * D, NOW - ta.baselineToDaysAgo * D, 1e5);
       const st = MP.core.judge.sigmaRange(bl.map((d) => d[1]), ta.sigma);
@@ -191,8 +210,8 @@
       // 이상 사례 효과
       const e = eff[t.key];
       if (e) {
-        const amp = e[0] === 'ramp' || e[0] === 'step' ? (e[1] === 'lo' ? lo : hi) * e[2] - base : e[1] * st.sigma;
-        p.effect = { mode: e[0] === 'stepSigma' ? 'step' : e[0], amp, seed: seedOf(eq.id + t.key + 'fx') };
+        const amp = e[0] === 'ramp' || e[0] === 'step' ? (e[1] === 'lo' ? lo : hi) * e[2] - base : e[0] === 'gpr' ? e[1] * p.span : e[1] * st.sigma;
+        p.effect = { mode: e[0] === 'stepSigma' ? 'step' : e[0], amp, seed: seedOf(eq.id + t.key + 'fx'), eq, sigma: st.sigma };
       }
       // 펌프 유량·전동기 소비전력은 성능분석 운전점과 맞춤 (소비전력 ≈ 축동력 / 전동기 효율 0.95)
       const perfVal = cur && (t.key === 'Q' ? cur.flow : t.key === 'P' ? cur.power / 0.95 : null);
@@ -248,5 +267,16 @@
     };
   }
 
-  MP.mock.measurements = { TEMPLATES, points, trend, series, profile };
+  /**
+   * 운전조건만으로 설명되는 값 (예측감시 가상 모델의 '정답'): 기준값 + 주기 변화. 이상 효과·잡음 제외
+   * 현재 시각은 현재값 보정(points 의 ±1.5σ 제한)만큼 함께 옮겨 잔차가 시계열과 같게 유지
+   */
+  function expected(eq, point, t) {
+    const { cyc, noise } = partsAt(eq, point, t);
+    let v = point.base + point.span * cyc;
+    if (t === NOW && point.value != null) v += point.value - (point.base + effectAt(point, t) + point.span * (cyc + noise));
+    return v;
+  }
+
+  MP.mock.measurements = { TEMPLATES, points, trend, series, profile, expected, seedOf, rng };
 })(window.MyPlant);

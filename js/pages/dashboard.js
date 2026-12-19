@@ -93,6 +93,7 @@
       const ids = mine.map((e) => e.id);
       const alarms = (await MP.core.api.getAlarms()).filter((a) => ids.includes(a.equipmentId));
       const openCases = await MP.core.api.getOpenCaseCounts();
+      const predict = await MP.core.api.getPredictStatus(ids); // 예측감시 참고 판정 (타일 색에는 넣지 않고 '예측' 표시만)
       const allCases = await MP.core.api.getCases();
       const lead = !!(MP.mock.users || []).find((u) => u.id === user.id && u.lead);
       const todo = MP.components.caseUi.todo(allCases, user.id);
@@ -107,7 +108,7 @@
           title: `${classLabel(cls)} (${items.length})`,
           actions: `<span class="count-chips">${countChips(items)}</span>`,
           body: `<div class="tile-grid">${items.map((e) => statusTile({
-            id: e.id, name: e.name, status: e.status, opState: e.opState, plantName: multiPlant ? plantName[e.plantId] : '', openCases: openCases[e.id] || 0,
+            id: e.id, name: e.name, status: e.status, opState: e.opState, plantName: multiPlant ? plantName[e.plantId] : '', openCases: openCases[e.id] || 0, predict: predict[e.id],
           })).join('')}</div>`,
         });
       }).join('');

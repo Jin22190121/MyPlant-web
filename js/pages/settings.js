@@ -20,6 +20,7 @@
                 <option value="dark" ${theme === 'dark' ? 'selected' : ''}>어둡게</option>
               </select></label>`,
           })}
+          ${card({ title: '예측 모델 관리', body: `<p class="text-muted">예측감시(GPR) 모델의 정확도·학습 범위·재학습 요청과 파트장 승인</p><a class="btn btn--primary" href="#/prediction-models">${MP.components.icon('model', 15)} 예측 모델 관리 열기</a>` })}
           ${card({ title: '판정 기준 (예정)', body: '<p class="text-muted">양정비·효율차·동력비 주의/조치 기준값 관리</p>' })}
         </div>
         <p class="text-muted">${MP.config.appName} v${MP.config.version} · 데이터 모드: ${MP.config.dataMode}</p>

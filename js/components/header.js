@@ -68,7 +68,7 @@
       const nav = MP.config.menu.map((m) => `<a class="hdr-nav__link ${m.accent ? 'hdr-nav__link--accent' : ''}" data-menu="${esc(m.path)}" href="#${esc(m.path)}">
           <span class="hdr-nav__ic">${ic(m.icon, 17)}</span><span>${esc(m.label)}</span>${m.badge ? `<span class="hdr-badge hdr-badge--${esc(m.badge)}" data-badge="${esc(m.badge)}" hidden></span>` : ''}</a>`).join('');
       const userLinks = MP.config.userMenu.filter((m) => !m.dev || MP.config.devMode)
-        .map((m) => `<a class="hdr-menu__link" href="#${esc(m.path)}">${ic(m.icon, 16)}${esc(m.label)}${m.dev ? ' <small class="text-muted">개발용</small>' : ''}</a>`).join('');
+        .map((m) => `<a class="hdr-menu__link ${m.group ? 'hdr-menu__link--sub' : ''}" href="#${esc(m.path)}">${ic(m.icon, 16)}${esc(m.label)}${m.dev ? ' <small class="text-muted">개발용</small>' : ''}</a>`).join('');
       const eqOptions = all.map((e) => `<option value="${esc(e.id)}">${esc(e.name)}</option>`).join('');
       const plants = await api().getPlants();
       const minePlants = [...new Set((await api().getMyEquipment()).map((e) => e.plantId))];

@@ -32,6 +32,8 @@ MyPlant.config = {
   userMenu: [
     { path: '/my-equipment', label: '내 기기 설정', icon: 'star' },
     { path: '/settings', label: '설정', icon: 'settings' },
+    // 예측감시 모델 전체 관리 (관리자·파트장용, 2026-12-19 결정: 상단 메뉴가 아닌 설정 아래)
+    { path: '/prediction-models', label: '예측 모델 관리', icon: 'model', group: '설정' },
     { path: '/styleguide', label: '스타일 가이드', icon: 'palette', dev: true },
   ],
   devMode: true, // true: 스타일 가이드 등 개발용 메뉴 표시 (운영 배포 시 false)
@@ -64,7 +66,7 @@ MyPlant.config = {
   },
 
   // 상태감시 화면의 탭 (순서 = 화면 표시 순서). 파일: js/pages/equipment-status/tab-*.js · 'cases' = 이 기기의 이력
-  statusTabs: ['all', 'overview', 'daily', 'quarterly', 'performance', 'cases'],
+  statusTabs: ['all', 'overview', 'daily', 'quarterly', 'predict', 'performance', 'cases'], // predict = 예측감시 (분기감시 옆, 2026-12-19)
   statusDefaultTab: 'all', // 기기 상태를 처음 열 때 보여줄 탭
 
   // 계측 태그(PI 신호) 경보 범위 = 기준기간 평균 μ ± k·σ  (2026-12-17 결정: k = 2)
@@ -90,6 +92,31 @@ MyPlant.config = {
       { min: 0, label: '상관 거의 없음', level: 'normal' },
       { min: 0.09, label: '약한 상관', level: 'caution' },
       { min: 0.49, label: '강한 상관', level: 'alarm' },
+    ],
+  },
+
+  // 예측감시 (GPR, 가우시안 프로세스 회귀) — 2026-12-19 사용자 결정: 탭 이름 '예측감시', 분기감시 옆, 검증 기간 동안 참고 표시만
+  //  · 태그마다 모델 1개: 입력 = 외부환경 5개 → 출력 = 예측값 μ(x) 와 예측 폭 σ(x)
+  //  · 잔차 z = (실측 − μ) ÷ σ. 판정 기준은 상시감시와 같은 2σ 주의 · 3σ 조치, 지속 조건 onDelayHours
+  //  · reference: true = 참고 판정. 기기 상태(정상·주의·조치)와 Dashboard 타일 색에는 넣지 않음
+  //  · 아래 숫자 중 커널·학습기간·지속시간·적중률 기준은 Claude 가정 (docs/backlog.md)
+  predict: {
+    reference: true,
+    cautionSigma: 2,
+    actionSigma: 3,
+    onDelayHours: 3,
+    eventDays: 3,           // 탭의 '예측 경보 발생'에 보여줄 기간
+    kernel: '거리 기반(RBF) + 입력별 길이(ARD) + 측정 잡음',
+    trainMonths: 6,         // 최근 정상운전 6개월로 학습 (정비 직후 7일·정지·기동 구간 제외)
+    hitTarget: 95,          // 95% 예측 범위 적중률 목표 (%)
+    retrainBelow: 90,       // 적중률이 이 값 아래면 재학습 권장
+    outOfRangeRatio: 2,     // σ(x) 가 학습 평균의 이 배수를 넘으면 '학습 범위 밖 · 판정 보류'
+    inputs: [
+      { key: 'sea', label: '해수온도', unit: '°C', digits: 1 },
+      { key: 'rx', label: '원자로 출력', unit: '%', digits: 1 },
+      { key: 'tg', label: '터빈 출력', unit: 'MWe', digits: 0 },
+      { key: 'tavg', label: 'T_avg', unit: '°C', digits: 1, html: 'T<sub>avg</sub>' },
+      { key: 'ms', label: '주증기(MS) 유량', unit: 't/h', digits: 0 },
     ],
   },
 

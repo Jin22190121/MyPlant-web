@@ -71,6 +71,14 @@
   --chart-history: rgba(37, 99, 235, .35); /* 과거 운전점 */
   --chart-event: #d97706;               /* 고장·정비 이벤트 선 */
 
+  /* --- 예측감시 (GPR) — 참고 판정·예측 범위 (2026-12-19) --- */
+  --predict: #6d28d9;             /* 예측감시 표시 (보라) */
+  --predict-bg: #ede9fe;
+  --predict-band2: rgba(79, 70, 229, .16);  /* ±2σ 예측 범위 */
+  --predict-band3: rgba(217, 119, 6, .10);  /* ±3σ */
+  --predict-mu: #4f46e5;          /* 예측값 점선 */
+  --predict-act: #0f172a;         /* 실측선 */
+
   /* --- 이력관리 처리 상태 (js/components/caseUi.js) --- */
   --case-info: #2563eb;        /* 지속 모니터링·조치 진행 */
   --case-info-bg: #dbeafe;
@@ -136,6 +144,12 @@
   --tile-unknown-border: #4b5563;
   --chart-1: #60a5fa;
   --chart-2: #c084fc;
+  --predict: #c4b5fd;
+  --predict-bg: rgba(139, 92, 246, .2);
+  --predict-band2: rgba(129, 140, 248, .22);
+  --predict-band3: rgba(251, 191, 36, .12);
+  --predict-mu: #a5b4fc;
+  --predict-act: #e2e8f0;
   --chart-grid: #334155;
   --chart-band: rgba(74, 222, 128, .12);
   --chart-history: rgba(96, 165, 250, .4);

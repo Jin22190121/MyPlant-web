@@ -27,6 +27,10 @@
     'tab-info': '<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/>',
     'tab-daily': '<path d="M3 12h3.5l2.5-6 4 12 2.5-6H21"/>',
     'tab-quarterly': '<path d="M3 20h18"/><path d="M4 16l5-5 4 3 7-7"/><path d="M15 7h5v5"/>',
+    // 예측감시: 예측 범위 띠 위의 실측선
+    'tab-predict': '<path d="M3 15c3-1 4-6 7-6s4 5 7 5 3-3 4-3" stroke-dasharray="2.5 2.5"/><path d="M3 18c3-1 4-5 7-5s4 2 6 0 3-6 5-7"/>',
+    // 예측 모델 (모델관리)
+    model: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>',
     'tab-perf': '<path d="M4.5 18.5a9 9 0 1115 0"/><path d="M12 13l4-5"/><circle cx="12" cy="13.5" r="1.5"/>',
     'tab-cases': '<path d="M3 12a9 9 0 109-9 9.7 9.7 0 00-6.7 2.8L3 8"/><path d="M3 3v5h5"/><path d="M12 7.5V12l3 2"/>',
     // 공용

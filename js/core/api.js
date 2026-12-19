@@ -393,6 +393,112 @@
       return mock(MP.mock.fleetCases.find((x) => x.id === id) || null);
     },
 
+    /* ---------------- 예측감시 (GPR) — 2026-12-19 ---------------- */
+
+    /**
+     * 호기의 현재 운전조건 (예측 모델 입력)
+     * 반환: { at, inputs: [{ key, label, unit, digits, value, min, max }], inRange, similarHours, trainHours }
+     *   min·max = 학습 기간에 나온 범위. inRange = 모든 입력이 학습 범위 안 (밖이면 판정 보류)
+     */
+    async getEnvironment(plantId) {
+      if (!isMock()) return http(`/plants/${encodeURIComponent(plantId)}/environment`);
+      return mock(MP.mock.prediction.environment(plantId));
+    },
+
+    /**
+     * 기기의 태그별 예측 결과 (지금 시각)
+     * 반환: { env, rows: [{ ...계측 포인트, mu, sd, z, level, model }] } — rows 는 |z| 큰 순
+     *   level = 참고 판정 (최근 onDelayHours 시간 모두 넘을 때). 기기 상태에는 넣지 않음 (config.predict.reference)
+     */
+    async getPrediction(id) {
+      if (!isMock()) return http(`/equipment/${encodeURIComponent(id)}/prediction`);
+      const eq = MP.mock.equipment.find((e) => e.id === id);
+      if (!eq) return mock(null);
+      const P = MP.mock.prediction;
+      const env = P.environment(eq.plantId);
+      const rows = eq.status === 'unknown' ? [] : MP.mock.measurements.points(eq).map((p) => {
+        const c = P.current(eq, p);
+        const level = env.inRange ? c.level : 'unknown';
+        return { ...p, effect: undefined, mu: c.mu, sd: c.sd, z: c.z, level, model: P.model(eq, p), contrib: P.contributions(eq, p, c.mu) };
+      }).sort((a, b) => Math.abs(b.z) - Math.abs(a.z));
+      return mock({ env, rows });
+    },
+
+    /** 태그 예측 시계열. 반환: [[시각, 실측, 예측 μ, 예측 폭 σ], ...] */
+    async getPredictSeries(id, key, from, to, maxPoints = 600) {
+      if (!isMock()) return http(`/equipment/${encodeURIComponent(id)}/prediction/series`, { key, from, to, maxPoints });
+      const eq = MP.mock.equipment.find((e) => e.id === id);
+      const p = eq && MP.mock.measurements.points(eq).find((x) => x.key === key);
+      return mock(p ? MP.mock.prediction.series(eq, p, from, to, maxPoints) : []);
+    },
+
+    /** 예측 경보 발생 건 (여러 기기). 반환 형식 = getTagEvents + source: 'predict' */
+    async getPredictLog(ids, from, to) {
+      if (!isMock()) return http('/prediction/events', { ids: ids.join(','), from, to });
+      const out = ids.flatMap((id) => {
+        const eq = MP.mock.equipment.find((e) => e.id === id);
+        return eq ? MP.mock.prediction.events(eq, from, to) : [];
+      });
+      return mock(out.sort((a, b) => b.time - a.time));
+    },
+
+    /** 기기별 예측감시 참고 판정 (Dashboard·서랍 표시용). 반환: { 기기id: { level, z, key, item } } — 정상은 빠짐 */
+    async getPredictStatus(ids) {
+      if (!isMock()) return http('/prediction/status', { ids: ids.join(',') });
+      const out = {};
+      const order = ['normal', 'caution', 'alarm'];
+      ids.forEach((id) => {
+        const eq = MP.mock.equipment.find((e) => e.id === id);
+        if (!eq || eq.status === 'unknown') return;
+        MP.mock.measurements.points(eq).forEach((p) => {
+          const c = MP.mock.prediction.current(eq, p);
+          if (c.level === 'normal') return;
+          const cur = out[id];
+          if (!cur || order.indexOf(c.level) > order.indexOf(cur.level) || (c.level === cur.level && Math.abs(c.z) > Math.abs(cur.z))) out[id] = { level: c.level, z: c.z, key: p.key, item: p.item };
+        });
+      });
+      return mock(out);
+    },
+
+    /**
+     * 예측 모델 목록 (설정 › 예측 모델 관리). filter: { ids: 기기 id 배열 }
+     * 반환: [{ ...model, equipmentName, plantId, item, part, tagId, unit, digits }]
+     */
+    async getModels(filter = {}) {
+      if (!isMock()) return http('/prediction/models', filter.ids ? { ids: filter.ids.join(',') } : {});
+      const eqs = MP.mock.equipment.filter((e) => e.status !== 'unknown' && (!filter.ids || filter.ids.includes(e.id)));
+      return mock(eqs.flatMap((eq) => MP.mock.measurements.points(eq).map((p) => ({
+        ...MP.mock.prediction.model(eq, p), equipmentName: eq.name, plantId: eq.plantId, item: p.item, part: p.part, tagId: p.tagId, unit: p.unit, digits: p.digits,
+      }))));
+    },
+
+    /** 학습 범위 지도용 표본: 학습 기간 외부환경 (6시간 간격) */
+    async getTrainingEnv(plantId) {
+      if (!isMock()) return http(`/plants/${encodeURIComponent(plantId)}/environment/training`);
+      return mock(MP.mock.prediction.trainEnv(plantId));
+    },
+
+    /**
+     * 재학습 요청 · 승인 (승인 = 파트장). action: 'request' | 'approve' | 'reject'
+     * 반환: 바뀐 요청 정보
+     */
+    async modelAction(modelId, action, payload = {}) {
+      if (!isMock()) return http(`/prediction/models/${encodeURIComponent(modelId)}/${action}`, payload);
+      const P = MP.mock.prediction;
+      const user = await this.getCurrentUser();
+      const now = MP.mock.NOW;
+      if (action === 'request') return mock(P.setRequest(modelId, { status: 'requested', by: user.name, at: now, reason: payload.reason || '' }));
+      if (action === 'approve') return mock(P.setRequest(modelId, { status: 'approved', approvedBy: user.name, approvedAt: now, trainFrom: now - 183 * 86400000, trainTo: now }));
+      if (action === 'reject') return mock(P.setRequest(modelId, { status: 'rejected', approvedBy: user.name, approvedAt: now }));
+      throw new Error(`알 수 없는 동작: ${action}`);
+    },
+
+    /** (mock 전용) 예측 모델 재학습 기록 초기화 */
+    async resetModels() {
+      if (isMock()) MP.mock.prediction.reset();
+      return mock(true);
+    },
+
     /** (mock 전용) 이력관리 예시 데이터 초기화 */
     async resetCases() {
       if (isMock()) MP.mock.casesDb.reset();

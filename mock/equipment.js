@@ -72,7 +72,7 @@
    *   상시감시: 2σ 초과 주의, 3σ(또는 설계범위) 초과 조치
    *   분기감시: R² 0.09~0.49 주의, R² ≥ 0.49 또는 경보 일수 분기 30일 초과 조치
    * 사례: both(상시+분기 모두 조치), daily(상시만 조치), dcaution(상시만 주의),
-   *       qtrend(분기만 주의·약한 추세), qfreq(분기만 조치·다빈도) — 계측값 변화는 mock/measurements.js EFFECTS
+   *       qtrend(분기만 주의·약한 추세), qfreq(분기만 조치·다빈도), gpr(예측감시만 이상 — 기기 상태는 정상) — 계측값 변화는 mock/measurements.js EFFECTS
    */
   const SCENARIO = {
     '2135-431-M-PP02': 'both',
@@ -88,8 +88,9 @@
     '2235-411-E-MO02': 'qtrend',
     '2135-431-M-PP04': 'dcaution',
     '2235-461-E-MO01': 'dcaution',
+    '2135-431-M-PP01': 'gpr', // 예측감시만 이상 (2026-12-19): 상시감시는 정상인데 운전조건 대비로는 높음
   };
-  const SCENARIO_STATUS = { both: 'alarm', daily: 'alarm', dcaution: 'caution', qtrend: 'caution', qfreq: 'alarm' };
+  const SCENARIO_STATUS = { both: 'alarm', daily: 'alarm', dcaution: 'caution', qtrend: 'caution', qfreq: 'alarm', gpr: 'normal' };
   const STATUS = Object.fromEntries(Object.entries(SCENARIO).map(([id, sc]) => [id, SCENARIO_STATUS[sc]]));
   // 데이터 없는 대기 기기(441 안전주입, 2호기 421 보조급수)는 목록에서 제외 — 모든 기기는 데이터가 있다고 가정 (2026-12-18 사용자 결정)
   const STANDBY_SYSTEMS = [441, 421];

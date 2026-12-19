@@ -6,6 +6,7 @@
    * 경보 1건 = 계측 태그가 상시감시 경보범위(μ±2σ) 밖에 3시간 이상 머문 구간 (계산: judge.tagEvents)
        등급 = 그 사이 가장 높은 단계 (3σ·설계범위 초과가 있으면 조치) · 지금도 밖이면 '진행 중'
    * 위: 요약 숫자 + 날짜별 발생 막대 · 아래: 표 (행 클릭 = 그 기기의 상시감시)
+   * 감시 방식 (2026-12-19): 상시감시 경보 + 예측감시 경보(잔차 2σ 초과 3시간 이상, 검증 기간 '참고'). ?src=daily|predict 로 거름
    * CSV 내려받기: 지금 걸러진 표 그대로
    주소 예: #/alarms?from=2026-12-11&to=2026-12-17&level=alarm&state=ongoing
    ========================================================= */
@@ -71,11 +72,13 @@
           <a class="btn btn--primary" href="#/my-equipment">내 기기 설정</a></div>`;
       }
       const eqMap = Object.fromEntries(mine.map((e) => [e.id, e]));
-      const [all, openCases] = await Promise.all([api.getAlarmLog(mine.map((e) => e.id), from, to), api.getCases({ open: true })]);
+      const [daily, pred, openCases] = await Promise.all([api.getAlarmLog(mine.map((e) => e.id), from, to), api.getPredictLog(mine.map((e) => e.id), from, to), api.getCases({ open: true })]);
+      const all = [...daily.map((e) => ({ ...e, source: 'daily' })), ...pred].sort((a, b) => b.time - a.time);
       const caseOf = Object.fromEntries(openCases.map((c) => [`${c.equipmentId}|${c.tagKey}`, c]));
       const kw = (q.kw || '').trim().toLowerCase();
       const rows = all.filter((e) =>
         (!q.level || e.level === q.level) &&
+        (!q.src || e.source === q.src) &&
         (!q.state || (q.state === 'ongoing' ? e.ongoing : !e.ongoing)) &&
         (!q.cls || eqMap[e.equipmentId].classCode === q.cls) &&
         (!kw || `${e.equipmentId} ${eqMap[e.equipmentId].name} ${e.item} ${e.tagId}`.toLowerCase().includes(kw)));
@@ -89,7 +92,7 @@
       return `
         <div class="section-head">
           <h1>경보기록</h1>
-          <span class="text-muted cell-sub">내 기기 ${mine.length}대 · 상시감시 경보범위(μ±${MP.config.tagAlarm.sigma}σ) 밖 ${MP.config.tagAlarm.onDelayHours}시간 이상 = 1건</span>
+          <span class="text-muted cell-sub">내 기기 ${mine.length}대 · 상시감시 경보범위(μ±${MP.config.tagAlarm.sigma}σ) 밖 또는 예측감시 잔차 ${MP.config.predict.cautionSigma}σ 초과가 ${MP.config.tagAlarm.onDelayHours}시간 이상 = 1건 · 예측감시는 검증 기간 참고</span>
         </div>
 
         <div class="card al-filter">
@@ -107,6 +110,8 @@
           <div class="al-filter__row">
             <select class="select" data-filter="level" aria-label="등급"><option value="">등급 전체</option>
               <option value="alarm" ${q.level === 'alarm' ? 'selected' : ''}>조치</option><option value="caution" ${q.level === 'caution' ? 'selected' : ''}>주의</option></select>
+            <select class="select" data-filter="src" aria-label="감시 방식"><option value="">감시 방식 전체</option>
+              <option value="daily" ${q.src === 'daily' ? 'selected' : ''}>상시감시</option><option value="predict" ${q.src === 'predict' ? 'selected' : ''}>예측감시 (참고)</option></select>
             <select class="select" data-filter="state" aria-label="상태"><option value="">진행·해제 모두</option>
               <option value="ongoing" ${q.state === 'ongoing' ? 'selected' : ''}>진행 중</option><option value="cleared" ${q.state === 'cleared' ? 'selected' : ''}>해제</option></select>
             <select class="select" data-filter="cls" aria-label="설비유형"><option value="">설비유형 전체</option>
@@ -123,6 +128,7 @@
             ${stat('조치', sum((e) => e.level === 'alarm'), 'al-stat--alarm', { level: 'alarm', state: '' })}
             ${stat('주의', sum((e) => e.level === 'caution'), 'al-stat--caution', { level: 'caution', state: '' })}
             ${stat('진행 중', sum((e) => e.ongoing), 'al-stat--live', { state: 'ongoing', level: '' })}
+            ${stat('예측 (참고)', sum((e) => e.source === 'predict'), 'al-stat--pred', { src: 'predict', level: '', state: '' })}
             ${stat('경보 난 기기', new Set(all.map((e) => e.equipmentId)).size, 'al-stat--eq', {})}
           </div>
           <div class="card al-chart"><div class="card__title"><span>날짜별 발생</span>
@@ -130,20 +136,21 @@
         </div>
 
         <div class="card">
-          <div class="card__title"><span>경보 ${rows.length}건 <span class="text-muted cell-sub">최신 발생순 · 행 클릭 = 그 기기의 상시감시</span></span></div>
+          <div class="card__title"><span>경보 ${rows.length}건 <span class="text-muted cell-sub">최신 발생순 · 행 클릭 = 그 기기의 상시감시 또는 예측감시</span></span></div>
           ${dataTable({
             columns: [
               { key: 'time', label: '발생', html: (e) => `<b class="nowrap">${ui.dt(e.time)}</b>${e.overDays ? '<div class="cell-sub text-muted">90일 이전부터</div>' : ''}` },
               { key: 'level', label: '등급', html: (e) => statusBadge(e.level) },
+              { key: 'src', label: '감시 방식', html: (e) => (e.source === 'predict' ? '<span class="src-chip src-chip--predict" title="예측감시: 운전조건별 예측 대비 잔차 (검증 기간 참고)">예측</span>' : '<span class="src-chip src-chip--daily">상시</span>') },
               { key: 'eq', label: '기기', html: (e) => { const q2 = eqMap[e.equipmentId]; return `<span class="nowrap">${esc(q2.name)}</span><div class="cell-sub text-muted nowrap">${esc(e.equipmentId)} ${opChip(q2.opState, true)}</div>`; } },
               { key: 'tag', label: '측정 항목 / PI Tag', html: (e) => `<span class="nowrap">${esc(e.item)} <span class="text-muted cell-sub">${esc(e.part)}</span></span><div><code class="cell-sub">${esc(e.tagId)}</code></div>` },
-              { key: 'peak', label: '최대 이탈', html: (e) => `<b class="dev dev--${e.level} nowrap">${e.peakZ >= 0 ? '상한 +' : '하한 '}${e.peakZ.toFixed(1)}σ</b>` },
+              { key: 'peak', label: '최대 이탈', html: (e) => `<b class="dev dev--${e.level} nowrap">${e.source === 'predict' ? '잔차 ' : ''}${e.peakZ >= 0 ? (e.source === 'predict' ? '+' : '상한 +') : (e.source === 'predict' ? '' : '하한 ')}${e.peakZ.toFixed(1)}σ</b>` },
               { key: 'state', label: '상태', html: (e) => (e.ongoing ? '<span class="live-pill"><i></i>진행 중</span>' : `<span class="text-muted nowrap">해제 ${ui.dt(e.end)}</span>`) },
               { key: 'dur', label: '지속', html: (e) => `<span class="nowrap">${durText((e.end || now) - e.time)}</span>` },
               { key: 'case', label: '이력 건', html: (e) => ui.caseLink(caseOf[`${e.equipmentId}|${e.key}`]) },
             ],
             rows,
-            rowLink: (e) => `#/status/${encodeURIComponent(e.equipmentId)}?tab=daily`,
+            rowLink: (e) => (e.source === 'predict' ? `#/status/${encodeURIComponent(e.equipmentId)}?tab=predict&ptag=${encodeURIComponent(e.key)}` : `#/status/${encodeURIComponent(e.equipmentId)}?tab=daily`),
             rowClass: (e) => (e.ongoing ? `row--${e.level}` : ''),
             empty: '이 기간에 경보가 없습니다',
           })}

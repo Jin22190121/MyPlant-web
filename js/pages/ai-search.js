@@ -43,8 +43,8 @@
     const api = MP.core.api;
     const judge = MP.core.judge;
     const kind = MP.config.equipmentClasses[eq.classCode].kind;
-    const [ov, plants, cases, history] = await Promise.all([
-      api.getEquipmentOverview(eq.id), api.getPlants(), api.getCases(), api.getFailureHistory(eq.id),
+    const [ov, plants, cases, history, pred] = await Promise.all([
+      api.getEquipmentOverview(eq.id), api.getPlants(), api.getCases(), api.getFailureHistory(eq.id), api.getPrediction(eq.id),
     ]);
     const plantName = (plants.find((p) => p.id === eq.plantId) || {}).name || eq.plantId;
     const trends = await Promise.all(ov.points.map((p) => api.getTagTrend(eq.id, p.key, 90)));
@@ -103,6 +103,9 @@
       openCases: cases.filter((c) => c.equipmentId === eq.id && c.status !== 'closed'),
       daily: tags.filter((t) => t.d.status !== 'normal' && t.d.status !== 'unknown'),
       quarterly: tags.filter((t) => t.q.abnormal),
+      // 예측감시 근거 (검증 기간 참고): 운전조건으로 설명 안 되는 태그
+      predict: (pred ? pred.rows : []).filter((r) => r.level === 'alarm' || r.level === 'caution'),
+      predictEnv: pred ? pred.env : null,
     };
   }
 
@@ -179,10 +182,26 @@
         <div class="ai-kpi"><span>운전</span>${opChip(a.eq.opState)}</div>
         <div class="ai-kpi"><span>상시 이상</span><b>${a.daily.length}<small> / ${a.tags.length}</small></b></div>
         <div class="ai-kpi"><span>분기 이상</span><b>${a.quarterly.length}<small> / ${a.tags.length}</small></b></div>
+        <div class="ai-kpi"><span>예측 이상 <small>참고</small></span><b>${a.predict.length}<small> / ${a.tags.length}</small></b></div>
         <div class="ai-kpi"><span>처리 중 이력</span><b>${a.openCases.length}<small> 건</small></b></div>
       </div>
       ${rows ? `<div class="table-wrap"><table class="table ai-table"><thead><tr><th></th><th>측정 항목 / PI Tag</th><th class="num">현재값</th><th>상시 이탈</th><th>분기 추세</th></tr></thead><tbody>${rows}</tbody></table></div>` : ''}
+      ${predictEvidence(a)}
       <div class="ai-opinion" data-stream="opinion"></div>`;
+  }
+
+  /** 예측감시 근거 카드 (운전조건 영향을 뺀 잔차) — 검증 기간 참고 */
+  function predictEvidence(a) {
+    const sea = a.predictEnv && a.predictEnv.inputs.find((i) => i.key === 'sea');
+    const envTxt = sea ? `해수온도 ${MP.core.utils.fmt(sea.value, 1)}°C 등 현재 운전조건 기준` : '현재 운전조건 기준';
+    const href = (r) => `#/status/${encodeURIComponent(a.eq.id)}?tab=predict&ptag=${encodeURIComponent(r.key)}`;
+    const body = a.predict.length
+      ? `<ul class="ai-ul">${a.predict.slice(0, 3).map((r) => {
+        const d = r.value - r.mu;
+        return `<li><a href="${href(r)}"><b>${esc(r.item)}</b></a> (${esc(r.part)}): 예측 ${MP.core.utils.fmt(r.mu, r.digits + 1)} ${esc(r.unit)} → 운전조건 영향을 빼도 <b class="dev dev--${r.level}">${d >= 0 ? '+' : '−'}${MP.core.utils.fmt(Math.abs(d), r.digits + 1)} ${esc(r.unit)}</b> (${zTxt(r.z)}) 남음</li>`;
+      }).join('')}</ul><p class="cell-sub text-muted">운전조건보다 기기 자체 변화 가능성이 높다는 근거입니다.</p>`
+      : `<p class="cell-sub">모든 태그가 운전조건 예측 범위 안 → 지금 값의 변화는 운전조건으로 설명됩니다.</p>`;
+    return `<div class="ai-evidence"><div class="ai-evidence__ttl">${icon('tab-predict', 14)} 근거 · 예측감시 <span class="pill pill--ref">검증 기간 참고</span> <span class="text-muted cell-sub">${envTxt}</span></div>${body}</div>`;
   }
 
   function causeBlock(a) {
