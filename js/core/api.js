@@ -415,13 +415,30 @@
       const eq = MP.mock.equipment.find((e) => e.id === id);
       if (!eq) return mock(null);
       const P = MP.mock.prediction;
-      const env = P.environment(eq.plantId);
+      const cfg = P.getConfig(eq.id);
+      const env = P.environment(eq.plantId, MP.mock.NOW, cfg);
       const rows = eq.status === 'unknown' ? [] : MP.mock.measurements.points(eq).map((p) => {
         const c = P.current(eq, p);
         const level = env.inRange ? c.level : 'unknown';
         return { ...p, effect: undefined, mu: c.mu, sd: c.sd, z: c.z, level, model: P.model(eq, p), contrib: P.contributions(eq, p, c.mu) };
       }).sort((a, b) => Math.abs(b.z) - Math.abs(a.z));
-      return mock({ env, rows });
+      return mock({ env, rows, config: cfg });
+    },
+
+    /** 기기의 예측 모델 학습 설정. 반환: { from, to, inputs[신호 키], trainedAt, by, custom } */
+    async getTrainConfig(id) {
+      if (!isMock()) return http(`/equipment/${encodeURIComponent(id)}/prediction/config`);
+      return mock(MP.mock.prediction.getConfig(id));
+    },
+
+    /**
+     * 모델 학습 및 예측 (기기 단위, 태그 모델 모두). cfg = { from, to, inputs[신호 키] }
+     * 백엔드에서는 학습 작업을 돌리고 끝나면 새 예측 결과를 돌려줌. mock 은 설정만 저장 → 다음 조회부터 반영
+     */
+    async trainPredictModels(id, cfg) {
+      if (!isMock()) return http(`/equipment/${encodeURIComponent(id)}/prediction/train`, cfg);
+      const user = await this.getCurrentUser();
+      return mock(MP.mock.prediction.trainWith(id, cfg, user && user.name));
     },
 
     /** 태그 예측 시계열. 반환: [[시각, 실측, 예측 μ, 예측 폭 σ], ...] */

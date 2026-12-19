@@ -13,7 +13,6 @@
 .hdr-brand img { border-radius: 9px; box-shadow: 0 0 0 1px rgba(255,255,255,.18), 0 6px 16px rgba(56, 189, 248, .28); }
 .hdr-brand__txt { display: flex; flex-direction: column; line-height: 1.1; }
 .hdr-brand__txt b { font-size: 17px; font-weight: 900; letter-spacing: -.01em; }
-.hdr-brand__txt small { font-size: 11px; color: var(--header-fg-muted); letter-spacing: .02em; }
 
 /* 주 메뉴: 반투명 알약 + 선택 메뉴 뒤로 미끄러지는 밝은 바탕(글라이더) */
 .hdr-nav {
@@ -96,7 +95,7 @@
 .hdr-menu__link { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; color: var(--color-text) !important; }
 .hdr-menu__link .ic { color: var(--color-primary); }
 .hdr-menu__link:hover { background: var(--color-primary-weak); text-decoration: none; }
-@media (max-width: 1440px) { .hdr-user__who, .hdr-brand__txt small { display: none; } .hdr-search { width: 180px; } }
+@media (max-width: 1440px) { .hdr-user__who { display: none; } .hdr-search { width: 180px; } }
 @media (max-width: 1280px) { .hdr-cap__lbl, .hdr-search kbd { display: none; } .hdr-nav__link { padding: 0 11px; } }
 @media (max-width: 1100px) { .hdr-brand__txt { display: none; } .hdr-nav__link span:nth-child(2) { display: none; } }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -449,7 +448,16 @@ tr.is-clickable:hover td { background: var(--color-primary-weak); }
 .pc-lg--a { background: var(--status-alarm); }
 
 /* 타일의 '예측' 표시 (예측감시 참고 판정, 타일 색과 별개) */
-.tile__pred { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 800; padding: 1px 7px; border-radius: 999px; background: var(--predict); color: #fff; }
-.tile__pred i { width: 6px; height: 6px; border-radius: 50%; background: var(--status-caution); box-shadow: 0 0 0 1.5px rgba(255,255,255,.85); }
-.tile__pred--alarm i { background: var(--status-alarm); }
+.tile__chips { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; }
+.tile__chip {
+  display: inline-flex; align-items: center; gap: 3px; height: 18px; padding: 0 7px;
+  font-size: 11px; font-weight: 800; border-radius: 999px;
+  background: var(--chip-glass-bg); color: var(--chip-fg);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .18), inset 0 0 0 1px rgba(255, 255, 255, .6);
+}
+.tile__chip--pred { color: var(--chip-predict-fg); }
+.tile__chip-ic { position: relative; display: inline-flex; }
+.tile__chip-ic i { position: absolute; top: -2px; right: -3px; width: 6px; height: 6px; border-radius: 50%; background: var(--status-caution); box-shadow: 0 0 0 1.5px var(--chip-glass-bg); }
+.tile__chip--alarm .tile__chip-ic i { background: var(--status-alarm); }
+.tile:hover .tile__chip--pred { background: var(--chip-predict-hover-bg); }
 .hdr-menu__link--sub { padding-left: 28px; font-size: var(--fs-sm); }

@@ -117,6 +117,19 @@
   --header-height: 64px;
   --drawer-width: 312px;   /* 내 기기 목록 (서랍) */
   --content-max-width: 1600px;
+
+  /* --- 타일 아래 칩 ('예측'·이력 건) --- */
+  --chip-glass-bg: rgba(255, 255, 255, .92);
+  --chip-fg: #5b21b6;
+  --chip-predict-fg: #6d28d9;
+  --chip-predict-hover-bg: #f5f3ff;
+
+  /* --- 스크롤바 (2026-12-20, 가는 알약 모양 + 보라·파랑 그라데이션) --- */
+  --scroll-size: 10px;
+  --scroll-track: transparent;
+  --scroll-thumb: linear-gradient(180deg, rgba(99, 102, 241, .45), rgba(37, 99, 235, .45));
+  --scroll-thumb-hover: linear-gradient(180deg, #6366f1, #2563eb);
+  --scroll-thumb-flat: rgba(99, 102, 241, .45);   /* Firefox 용 단색 */
 }
 
 /* 어두운 테마 (상황실·야간 근무용 후보). <html data-theme="dark"> 로 전환 */
@@ -159,4 +172,8 @@
   --case-approve-bg: #4c1d95;
   --case-done: #cbd5e1;
   --case-done-bg: #334155;
+  --scroll-track: rgba(15, 23, 42, .35);
+  --scroll-thumb: linear-gradient(180deg, rgba(129, 140, 248, .55), rgba(56, 189, 248, .45));
+  --scroll-thumb-hover: linear-gradient(180deg, #a78bfa, #38bdf8);
+  --scroll-thumb-flat: rgba(129, 140, 248, .5);
 }

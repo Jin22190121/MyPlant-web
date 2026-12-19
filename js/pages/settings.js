@@ -28,7 +28,7 @@
     },
 
     mount(root) {
-      root.querySelector('[data-role="theme"]').addEventListener('change', (e) => MP.core.store.set('theme', e.target.value));
+      root.querySelector('[data-role="theme"]').addEventListener('change', (e) => { MP.core.store.set('themeChosen', true); MP.core.store.set('theme', e.target.value); });
     },
   });
 })(window.MyPlant);

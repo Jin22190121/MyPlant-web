@@ -23,3 +23,24 @@ code { font-family: var(--font-mono); font-size: .95em; }
 .text-muted { color: var(--color-text-muted); }
 .num { font-variant-numeric: tabular-nums; text-align: right; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* --- 스크롤바: 가는 알약 모양, 그라데이션 손잡이 (색은 tokens.css --scroll-*) --- */
+* { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb-flat) var(--scroll-track); }
+@supports selector(::-webkit-scrollbar) {
+  * { scrollbar-width: auto; scrollbar-color: auto; }
+}
+::-webkit-scrollbar { width: var(--scroll-size); height: var(--scroll-size); }
+::-webkit-scrollbar-track { background: var(--scroll-track); border-radius: 999px; }
+::-webkit-scrollbar-thumb {
+  background: var(--scroll-thumb);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  min-height: 36px;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--scroll-thumb-hover); background-clip: padding-box; }
+::-webkit-scrollbar-thumb:active { background: var(--scroll-thumb-hover); background-clip: border-box; }
+::-webkit-scrollbar-corner { background: transparent; }
+
+/* 어두운 테마: 날짜 선택 달력·기본 입력 요소도 어둡게 */
+[data-theme="dark"] { color-scheme: dark; }

@@ -7,6 +7,11 @@
      - 실측 = 상시감시와 같은 시계열 → 잔차 = 측정 잡음 + 이상 사례 효과
    * 실제 GPR 계산은 하지 않음. 백엔드가 생기면 api.js 가 이 파일 대신 서버 결과를 받음
    * 숫자는 모두 가상 (실제 발전소 값 아님). 재학습 요청·승인은 브라우저 localStorage(myplant.models.v1)에 저장
+   * 학습 설정 (2026-12-20): 기기마다 학습 기간·사용할 외부 신호를 고르고 '모델 학습 및 예측'을 누르면
+     localStorage(myplant.predcfg.v1)에 저장 → 아래 규칙으로 예측 결과가 바뀜 (모두 가정한 흉내)
+     - 뺀 신호의 영향도 몫(missing)만큼 예측값이 운전조건을 덜 따라가고(μ 가 학습 평균 쪽으로), σ 는 (1 + 2.2×missing) 배
+     - 학습 기간이 90일보다 짧으면 σ 가 최대 25% 넓어지고 R²·적중률이 조금 낮아짐
+     - 학습 범위(판정 가능 여부)는 고른 기간·고른 신호로 다시 계산
    ========================================================= */
 (function (MP) {
   const H = 3600000, D = 86400000;
@@ -14,6 +19,7 @@
   const M = MP.mock.measurements;
   const { seedOf, rng } = M;
   const KEY = 'myplant.models.v1';
+  const CFG_KEY = 'myplant.predcfg.v1';
 
   /* ---------- 외부환경 (호기 단위) ---------- */
   // 출력 감발 구간 (가상): 학습 범위 지도에 낮은 출력 점이 생기도록
@@ -39,10 +45,32 @@
   const train = () => ({ from: NOW - 183 * D, to: NOW - 24 * H }); // 06/17 ~ 12/16
   const envCache = {};
 
-  /** 학습 기간의 외부환경 범위·표본 (6시간 간격) */
-  function trainEnv(plantId) {
-    if (envCache[plantId]) return envCache[plantId];
-    const { from, to } = train();
+  /* ---------- 기기별 학습 설정 (기간·사용 신호) ---------- */
+  let cfgState = null;
+  function loadCfg() {
+    if (!cfgState) { try { cfgState = JSON.parse(localStorage.getItem(CFG_KEY)) || {}; } catch (e) { cfgState = {}; } }
+    return cfgState;
+  }
+  const allKeys = () => MP.config.predict.inputs.map((i) => i.key);
+  /** 기기의 학습 설정 { from, to, inputs[키], trainedAt, by, custom } — 저장값이 없으면 기본(최근 6개월·5개 모두) */
+  function getConfig(eqId) {
+    const st = loadCfg()[eqId];
+    const d = train();
+    if (!st) return { from: d.from, to: d.to, inputs: allKeys(), trainedAt: null, by: null, custom: false };
+    return { ...st, inputs: allKeys().filter((k) => st.inputs.includes(k)), custom: true };
+  }
+  function setConfig(eqId, cfg) {
+    const s = loadCfg();
+    if (cfg) s[eqId] = cfg; else delete s[eqId];
+    try { localStorage.setItem(CFG_KEY, JSON.stringify(s)); } catch (e) { /* 저장 불가 환경은 무시 */ }
+    return getConfig(eqId);
+  }
+
+  /** 학습 기간의 외부환경 범위·표본 (6시간 간격). from·to 를 주면 그 기간 */
+  function trainEnv(plantId, from, to) {
+    if (from == null) ({ from, to } = train());
+    const ck = `${plantId}|${from}|${to}`;
+    if (envCache[ck]) return envCache[ck];
     const samples = [];
     for (let t = from; t <= to; t += 6 * H) samples.push(envAt(plantId, t));
     const range = {};
@@ -50,18 +78,28 @@
       const v = samples.map((s) => s[key]);
       range[key] = [Math.min(...v), Math.max(...v)];
     });
-    envCache[plantId] = { samples, range };
-    return envCache[plantId];
+    envCache[ck] = { samples, range };
+    return envCache[ck];
   }
 
-  /** 지금 운전조건 + 학습 범위 안인지 + 비슷한 조건의 학습 시간 수 */
-  function environment(plantId, t = NOW) {
+  /**
+   * 지금 운전조건 + 학습 범위 안인지 + 비슷한 조건의 학습 시간 수
+   * cfg(학습 설정)를 주면 그 기간·그 신호로 판단. 학습 범위 끝에서 범위 폭의 5%까지는 '안'으로 봄 (가정)
+   */
+  function environment(plantId, t = NOW, cfg = null) {
     const now = envAt(plantId, t);
-    const tr = trainEnv(plantId);
-    const inputs = MP.config.predict.inputs.map((i) => ({ ...i, value: now[i.key], min: tr.range[i.key][0], max: tr.range[i.key][1] }));
-    const inRange = inputs.every((i) => i.value >= i.min && i.value <= i.max);
-    const similar = tr.samples.filter((s) => Math.abs(s.sea - now.sea) < 1.5 && Math.abs(s.rx - now.rx) < 2).length * 6;
-    return { at: t, inputs, inRange, similarHours: similar, trainHours: tr.samples.length * 6 };
+    const c = cfg || { ...train(), inputs: allKeys() };
+    const tr = trainEnv(plantId, c.from, c.to);
+    const inputs = MP.config.predict.inputs.map((i) => {
+      const [min, max] = tr.range[i.key];
+      const pad = (max - min) * 0.05;
+      const used = c.inputs.includes(i.key);
+      return { ...i, value: now[i.key], min, max, used, inside: now[i.key] >= min - pad && now[i.key] <= max + pad };
+    });
+    const inRange = inputs.every((i) => !i.used || i.inside);
+    const near = (s) => (!c.inputs.includes('sea') || Math.abs(s.sea - now.sea) < 1.5) && (!c.inputs.includes('rx') || Math.abs(s.rx - now.rx) < 2);
+    const similar = tr.samples.filter(near).length * 6;
+    return { at: t, inputs, inRange, similarHours: similar, trainHours: tr.samples.length * 6, from: c.from, to: c.to };
   }
 
   function envSeries(plantId, from, to, step = H) {
@@ -92,39 +130,62 @@
   function model(eq, p) {
     const r = rng(seedOf(eq.id + p.key + 'gpr'));
     const g = GROUP(p.key);
-    const tr = train();
-    const sigmaFrac = 0.0105;
+    const cfg = getConfig(eq.id);
     const st = loadState()[`${eq.id}|${p.key}`] || null;
-    const retrained = st && st.status === 'approved';
+    // 직접 학습(최근 7일 안까지 포함한 기간) 또는 재학습 승인 = 새 데이터로 학습한 것으로 봄
+    const fresh = cfg.custom && cfg.to >= NOW - 7 * D;
+    const retrained = (st && st.status === 'approved') || fresh;
     let hit = 94.2 + r() * 2.2;
     if (r() < 0.08 && !retrained) hit = 87.2 + r() * 2.6; // 일부 모델: 적중률 저하 → 재학습 권장
     const raw = BASE_W[g].map((w) => w * (0.85 + r() * 0.3));
     const sum = raw.reduce((a, b) => a + b, 0);
-    const weights = MP.config.predict.inputs.map((i, k) => ({ key: i.key, label: i.label, w: raw[k] / sum }));
+    const base = raw.map((w) => w / sum);
+    const keys = allKeys();
+    const missing = base.reduce((a, w, k) => a + (cfg.inputs.includes(keys[k]) ? 0 : w), 0); // 뺀 신호의 영향도 몫
+    const kept = 1 - missing || 1;
+    const weights = MP.config.predict.inputs.map((i, k) => {
+      const used = cfg.inputs.includes(i.key);
+      return { key: i.key, label: i.label, used, w: used ? base[k] / kept : 0 };
+    });
+    const days = (cfg.to - cfg.from) / D;
+    const short = Math.max(0, Math.min(1, (90 - days) / 83)); // 7일 = 1, 90일 이상 = 0
+    const sigmaFrac = 0.0105 * (1 + 2.2 * missing) * (1 + 0.25 * short);
     const sigma = p.span * sigmaFrac;
+    const r2 = Math.min(0.995, BASE_R2[g] + (r() - 0.5) * 0.04 + (retrained ? 0.01 : 0)) * (1 - 0.7 * missing) * (1 - 0.06 * short);
+    const hitV = (retrained ? 95.6 : hit) - 6 * missing - 3 * short;
+    const useReq = st && (st.status === 'approved' || st.status === 'requested') && !cfg.custom;
     return {
       id: `${eq.id}|${p.key}`,
       equipmentId: eq.id,
       key: p.key,
       sigmaFrac,
       sigma,
-      r2: Math.min(0.995, BASE_R2[g] + (r() - 0.5) * 0.04 + (retrained ? 0.01 : 0)),
+      missing,
+      r2,
       rmse: sigma * (0.88 + r() * 0.1),
-      hit: retrained ? 95.6 : hit,
-      trainFrom: retrained ? st.trainFrom : tr.from,
-      trainTo: retrained ? st.trainTo : tr.to,
-      hours: Math.round((tr.to - tr.from) / H * (0.86 + r() * 0.06)),
+      hit: hitV,
+      trainFrom: useReq && st.trainFrom ? st.trainFrom : cfg.from,
+      trainTo: useReq && st.trainTo ? st.trainTo : cfg.to,
+      hours: Math.round((cfg.to - cfg.from) / H * (0.86 + r() * 0.06)),
       weights,
-      state: st && st.status === 'requested' ? 'requested' : (retrained || hit >= MP.config.predict.retrainBelow ? 'ok' : 'retrain'),
+      inputs: cfg.inputs,
+      trainedAt: cfg.trainedAt,
+      state: st && st.status === 'requested' ? 'requested' : (hitV >= MP.config.predict.retrainBelow ? 'ok' : 'retrain'),
       request: st,
       kernel: MP.config.predict.kernel,
     };
   }
 
+  /** 예측값: 뺀 신호 몫만큼 운전조건을 덜 따라감 (학습 평균 쪽으로) */
+  const muOf = (eq, p, t, m) => {
+    const e = M.expected(eq, p, t);
+    return m.missing ? e - m.missing * (e - p.mean) : e;
+  };
+
   /** 예측 시계열: [[시각, 실측, μ, σ], ...] (최소 1시간 간격) */
   function series(eq, p, from, to, maxPoints = 600) {
     const m = model(eq, p);
-    return M.series(eq, p, from, to, maxPoints).map(([t, v]) => [t, v, M.expected(eq, p, t), m.sigma]);
+    return M.series(eq, p, from, to, maxPoints).map(([t, v]) => [t, v, muOf(eq, p, t, m), m.sigma]);
   }
 
   /** 잔차 z 의 판정 단계 (지속 조건 없이 한 점) */
@@ -172,7 +233,7 @@
   function contributions(eq, p, mu) {
     const m = model(eq, p);
     const total = mu - p.mean;
-    return { base: p.mean, items: m.weights.map((w) => ({ ...w, value: total * w.w })) };
+    return { base: p.mean, items: m.weights.map((w) => ({ ...w, value: total * w.w })) }; // 뺀 신호는 w = 0 → 기여 0
   }
 
   /** 재학습 요청 · 승인 (가상, localStorage) */
@@ -182,7 +243,11 @@
     saveState(s);
     return s[id];
   }
-  function reset() { saveState({}); }
+  /** 모델 학습 및 예측 (가상): 설정을 저장하면 다음 계산부터 반영. cfg = { from, to, inputs } */
+  function trainWith(eqId, cfg, by) {
+    return setConfig(eqId, { from: cfg.from, to: cfg.to, inputs: cfg.inputs, trainedAt: NOW, by: by || null });
+  }
+  function reset() { saveState({}); cfgState = {}; try { localStorage.removeItem(CFG_KEY); } catch (e) { /* 무시 */ } }
 
-  MP.mock.prediction = { envAt, environment, envSeries, trainEnv, model, series, current, events, contributions, levelOf, setRequest, reset, train };
+  MP.mock.prediction = { envAt, environment, envSeries, trainEnv, model, series, current, events, contributions, levelOf, setRequest, reset, train, getConfig, trainWith, allKeys };
 })(window.MyPlant);

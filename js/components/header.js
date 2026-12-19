@@ -70,14 +70,11 @@
       const userLinks = MP.config.userMenu.filter((m) => !m.dev || MP.config.devMode)
         .map((m) => `<a class="hdr-menu__link ${m.group ? 'hdr-menu__link--sub' : ''}" href="#${esc(m.path)}">${ic(m.icon, 16)}${esc(m.label)}${m.dev ? ' <small class="text-muted">개발용</small>' : ''}</a>`).join('');
       const eqOptions = all.map((e) => `<option value="${esc(e.id)}">${esc(e.name)}</option>`).join('');
-      const plants = await api().getPlants();
-      const minePlants = [...new Set((await api().getMyEquipment()).map((e) => e.plantId))];
-      const sub = plants.filter((p) => minePlants.includes(p.id)).map((p) => p.name).join(' · ') || plants.map((p) => p.name).join(' · ');
 
       el.innerHTML = `<div class="hdr">
         <div class="hdr-brand" aria-label="${esc(MP.config.appName)}">
           <img src="assets/img/logo.svg" alt="" width="34" height="34">
-          <span class="hdr-brand__txt"><b>${esc(MP.config.appName)}</b><small>${esc(sub)}</small></span>
+          <span class="hdr-brand__txt"><b>${esc(MP.config.appName)}</b></span>
         </div>
         <nav class="hdr-nav" aria-label="주 메뉴">${nav}<span class="hdr-nav__glider" aria-hidden="true"></span></nav>
         <div class="hdr-spacer"></div>
@@ -109,6 +106,7 @@
 
       el.querySelector('[data-action="drawer"]').onclick = () => MP.components.sidebar.toggle();
       el.querySelector('[data-action="theme"]').onclick = (e) => {
+        store().set('themeChosen', true);
         store().set('theme', store().get('theme') === 'dark' ? 'light' : 'dark');
         e.currentTarget.innerHTML = themeIcon();
       };

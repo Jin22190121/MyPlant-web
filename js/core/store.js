@@ -5,11 +5,12 @@
    ========================================================= */
 (function (MP) {
   const STORAGE_KEY = 'myplant.state';
-  const persistKeys = ['userId', 'theme', 'drawerPinned', 'myEquipmentByUser', 'myEquipmentIds', 'dashboardSort', 'lastStatusId'];
+  const persistKeys = ['userId', 'theme', 'themeChosen', 'drawerPinned', 'myEquipmentByUser', 'myEquipmentIds', 'dashboardSort', 'lastStatusId'];
 
   const state = {
     userId: null,         // 선택한 담당자 id (mock/users.js). 백엔드 연동 시 로그인 계정으로 대체
-    theme: 'light',       // 'light' | 'dark'
+    theme: 'dark',        // 'light' | 'dark' — 기본 다크 (사용자 결정 12-20)
+    themeChosen: false,   // 사용자가 설정 화면에서 테마를 직접 고른 적이 있는지 (없으면 기본 다크 적용)
     drawerPinned: false,  // 내 기기 목록을 왼쪽에 고정 (기본: 숨김, ☰ 로 열기)
     myEquipmentByUser: {}, // { 담당자 id: 내 기기 id 배열 } — mock 모드 전용 보관
     myEquipmentIds: null, // (이전 버전 호환용) 담당자 구분 전에 저장한 내 기기 → 첫 담당자 것으로 옮김
@@ -19,7 +20,10 @@
   const listeners = [];
 
   try {
-    Object.assign(state, JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'));
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    // 예전 버전은 기본값(light)까지 저장했으므로, 직접 고른 적이 없으면 저장된 테마를 무시하고 기본 다크를 씀
+    if (!saved.themeChosen) delete saved.theme;
+    Object.assign(state, saved);
   } catch (e) { /* 저장값이 깨졌으면 무시 */ }
 
   function save() {

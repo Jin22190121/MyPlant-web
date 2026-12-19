@@ -19,8 +19,9 @@
   };
   const TIME = { both: '06:10', daily: '10:05', dcaution: '10:20', qtrend: '00:30', qfreq: '00:30' }; // 분기감시는 매일 0시 30분 일괄 판정 (가정)
   let n = 0;
+  // 'gpr' 사례는 상시·분기감시가 정상이라 경보 없음 (예측감시 참고 판정만) → 경보 문구가 있는 사례만 만듦
   MP.mock.alarms = MP.mock.equipment
-    .filter((e) => e.scenario)
+    .filter((e) => e.scenario && TIME[e.scenario])
     .map((e) => {
       n += 1;
       const kind = MP.config.equipmentClasses[e.classCode].kind;
