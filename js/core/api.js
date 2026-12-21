@@ -234,15 +234,16 @@
     async getCases(filter = {}) {
       if (!isMock()) return http('/cases', filter);
       const open = MP.config.cases.open;
+      // approver: 이 파트장이 승인할 건 (담당자의 approverId, 없으면 같은 부서)
       const leadTeam = filter.approver ? (MP.mock.users.find((u) => u.id === filter.approver) || {}).team : null;
-      const teamOf = (uid) => (MP.mock.users.find((u) => u.id === uid) || {}).team;
+      const approverOf = (uid) => { const o = MP.mock.users.find((u) => u.id === uid) || {}; return o.approverId || (o.team === leadTeam ? filter.approver : null); };
       return mock(MP.mock.casesDb.get().cases.filter((c) =>
         (!filter.owner || c.owner === filter.owner) &&
         (!filter.equipmentId || c.equipmentId === filter.equipmentId) &&
         (!filter.plantId || c.plantId === filter.plantId) &&
         (!filter.status || c.status === filter.status) &&
         (filter.open === undefined || open.includes(c.status) === filter.open) &&
-        (!leadTeam || teamOf(c.owner) === leadTeam)
+        (!filter.approver || approverOf(c.owner) === filter.approver)
       ).sort((a, b) => (a.lastAt < b.lastAt ? 1 : -1)));
     },
 

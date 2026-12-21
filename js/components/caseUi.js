@@ -20,10 +20,12 @@
     const u = ui.user(id);
     return u ? `${u.name}${u.lead ? ' 파트장' : ''}` : id;
   };
-  /** 담당자 팀의 파트장 (승인권자) */
+  /** 담당자의 승인 파트장: approverId 가 있으면 그 사람, 없으면 같은 부서 파트장 */
   ui.approverOf = (ownerId) => {
     const o = ui.user(ownerId);
-    return (MP.mock.users || []).find((u) => u.lead && o && u.team === o.team) || null;
+    if (!o) return null;
+    if (o.approverId) return ui.user(o.approverId) || null;
+    return (MP.mock.users || []).find((u) => u.lead && u.team === o.team) || null;
   };
   ui.canApprove = (c, userId) => {
     const u = ui.user(userId), a = ui.approverOf(c.owner);

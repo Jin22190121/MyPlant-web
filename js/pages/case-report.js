@@ -157,7 +157,7 @@
       const occurred = inScope.filter((c) => Date.parse(c.firstAt) >= from && Date.parse(c.firstAt) < to);
       const openNow = inScope.filter((c) => C().open.includes(c.status));
       const closedIn = inScope.filter((c) => c.closedAt && Date.parse(c.closedAt) >= from && Date.parse(c.closedAt) < to);
-      const lead = MP.mock.users.find((u) => u.lead && u.team === user.team);
+      const lead = user.lead ? user : ui.approverOf(user.id);
       const S = C().statuses;
 
       const cnt = (list, f) => list.filter(f).length;
