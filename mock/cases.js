@@ -52,7 +52,8 @@
   function abnormalTags() {
     const out = [];
     MP.mock.equipment.forEach((eq) => {
-      if (!eq.scenario) return;
+      // 담당자는 모두 새울 1호기 담당 (2026-12-21 사용자 결정) → 이력 예시도 1호기 기기만
+      if (!eq.scenario || eq.plantId !== '2135') return;
       M.points(eq).forEach((p) => {
         const d = judge.tag(p);
         const q = judge.quarterly(p, M.trend(eq, p, 90), 90);
@@ -89,7 +90,7 @@
       const quiet = !q.recent || NOW - q.recent >= 5 * D;
       let status = dailyAbn ? D_CYCLE[di++ % D_CYCLE.length]
         : quiet ? QQ_CYCLE[qq++ % QQ_CYCLE.length] : QB_CYCLE[qb++ % QB_CYCLE.length];
-      const special = eq.id === '2235-461-M-PP01' && p.key === 'PD';
+      const special = eq.id === '2135-431-M-PP02' && p.key === 'PD'; // '조치 진행 중' 예시 1건
       if (special) status = 'inProgress';
       const age = AGE[status] + (n % 3);
       const first = at(age, dailyAbn ? 10 : 0, dailyAbn ? 5 : 30);
@@ -297,7 +298,7 @@
   }
 
   /* ---- 저장소 (mock 전용) ---- */
-  const KEY = 'myplant.cases.v1';
+  const KEY = 'myplant.cases.v2'; // v2: 1호기 기기만 (12-21). 예전 저장값(v1)은 쓰지 않음
   function seed() {
     const all = [...seedClosed(), ...seedOpen()].sort((a, b) => (a.createdAt < b.createdAt ? -1 : 1));
     all.forEach((c, i) => { c.id = `HC-${c.createdAt.slice(0, 4)}-${String(i + 1).padStart(4, '0')}`; });
