@@ -18,7 +18,7 @@
         ${ids.map((id, i) => {
           const t = MP.statusTabs[id];
           return `<section class="card fit__cell fit__scroll">
-            <div class="card__title"><span class="card__ttl"><span class="card__ic">${MP.components.icon(t.icon, 16)}</span>${esc(t.label)}</span>
+            <div class="card__title"><span class="card__ttl"><span class="card__ic" data-tab="${esc(id)}">${MP.components.icon(t.icon, 16)}</span>${esc(t.label)}</span>
               <a class="cell-sub" href="#/status/${encodeURIComponent(eq.id)}?tab=${id}">자세히 →</a></div>
             ${parts[i]}
           </section>`;

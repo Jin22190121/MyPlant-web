@@ -114,17 +114,21 @@
 [data-theme="dark"] .seg-tab { color: var(--tab-fg); }
 [data-theme="dark"] .seg-tab .ic { opacity: 1; color: var(--tab-ic, var(--tab-ic-default)); filter: drop-shadow(0 0 6px color-mix(in srgb, currentColor 35%, transparent)); }
 [data-theme="dark"] .seg-tab.is-active .ic { color: var(--color-text-inverse); }
-.seg-tab[data-tab="all"] { --tab-ic: var(--tab-ic-all); }
-.seg-tab[data-tab="overview"] { --tab-ic: var(--tab-ic-overview); }
-.seg-tab[data-tab="daily"] { --tab-ic: var(--tab-ic-daily); }
-.seg-tab[data-tab="quarterly"] { --tab-ic: var(--tab-ic-quarterly); }
-.seg-tab[data-tab="predict"] { --tab-ic: var(--tab-ic-predict); }
-.seg-tab[data-tab="performance"] { --tab-ic: var(--tab-ic-performance); }
-.seg-tab[data-tab="cases"] { --tab-ic: var(--tab-ic-cases); }
+[data-tab="all"] { --tab-ic: var(--tab-ic-all); }
+[data-tab="overview"] { --tab-ic: var(--tab-ic-overview); }
+[data-tab="daily"] { --tab-ic: var(--tab-ic-daily); }
+[data-tab="quarterly"] { --tab-ic: var(--tab-ic-quarterly); }
+[data-tab="predict"] { --tab-ic: var(--tab-ic-predict); }
+[data-tab="performance"] { --tab-ic: var(--tab-ic-performance); }
+[data-tab="cases"] { --tab-ic: var(--tab-ic-cases); }
 .seg-tabs--sm .seg-tab { padding: 4px 12px; font-size: var(--fs-sm); }
 .card__ttl { display: inline-flex; align-items: center; gap: 8px; }
 .card__ic { width: 28px; height: 28px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; flex: none;
   color: var(--color-primary); background: linear-gradient(135deg, var(--color-primary-weak), color-mix(in srgb, var(--color-primary-weak) 40%, #e0f2fe)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-primary) 18%, transparent); }
+
+/* 어두운 화면: 모두보기 요약 카드 제목 아이콘도 탭과 같은 색 (2026-12-21) */
+[data-theme="dark"] .card__ic { color: var(--tab-ic, var(--tab-ic-default)); background: color-mix(in srgb, currentColor 14%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 38%, transparent), 0 0 12px color-mix(in srgb, currentColor 22%, transparent); }
 
 /* 화면 높이에 맞춘 격자: 칸 안에서만 스크롤 */
 .fit { --fit-h: calc(100vh - var(--header-height) - 2 * var(--space-5) - 92px); display: grid; gap: var(--space-3); }

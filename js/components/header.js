@@ -2,7 +2,7 @@
    header.js — 상단 바 (2026-12-18 2차 개편)
    [로고 My 발전소]  [주 메뉴 알약: Dashboard · 상태감시 · 경보기록 · 이력관리 · AI검색]  …  [검색 /] [내 기기 캡슐 ▾] [설정 ⚙▾] [담당자 ▾]
    * 설정 ⚙ = 화면 테마(밝게·어둡게) + userMenu(내 기기 설정·설정·예측 모델 관리·스타일 가이드) — 2026-12-21
-   * 담당자 ▾ = '담당자 변경' 콤보박스만 (열면 바로 초점)
+   * 담당자 ▾ = '담당자 변경' 목록만 (누르면 담당자 목록이 바로 펼쳐짐, 고르면 닫히고 화면이 그 담당자로)
    * 로고는 표시만 (홈 = Dashboard 메뉴 하나로 통일)
    * '내 기기' 캡슐 = 내 기기 수 + 조치·주의·정상 대수. 누르면 오른쪽에서 내 기기 목록(js/components/sidebar.js)이 열림 (단축키 [)
    * 주 메뉴는 js/config.js 의 menu, 설정 메뉴 항목은 userMenu
@@ -70,8 +70,11 @@
     async render(el) {
       const [users, cur, all] = await Promise.all([api().getUsers(), api().getCurrentUser(), api().getEquipmentList()]);
       const isLead = !!(MP.mock.users || []).find((u) => u.id === cur.id && u.lead);
-      const options = users.map((u) =>
-        `<option value="${esc(u.id)}" ${u.id === cur.id ? 'selected' : ''}>${esc(u.name)} · ${esc(u.team)} (${esc(u.role)})</option>`).join('');
+      // 담당자 변경: 이름을 누르면 목록이 바로 펼쳐진 콤보박스(listbox) — 2026-12-21
+      const options = users.map((u) => `<button type="button" class="hdr-who ${u.id === cur.id ? 'is-active' : ''}" role="option" aria-selected="${u.id === cur.id}" data-user="${esc(u.id)}">
+          <span class="hdr-who__av" aria-hidden="true">${esc((u.name || '?').slice(0, 1))}</span>
+          <span class="hdr-who__txt"><b>${esc(u.name)}${u.lead ? ' <small class="hdr-who__lead">파트장</small>' : ''}</b><small>${esc(u.team)} · ${esc(u.role)}</small></span>
+          ${u.id === cur.id ? ic('check', 15) : ''}</button>`).join('');
       const nav = MP.config.menu.map((m) => `<a class="hdr-nav__link ${m.accent ? 'hdr-nav__link--accent' : ''}" data-menu="${esc(m.path)}" href="#${esc(m.path)}">
           <span class="hdr-nav__ic">${ic(m.icon, 17)}</span><span>${esc(m.label)}</span>${m.badge ? `<span class="hdr-badge hdr-badge--${esc(m.badge)}" data-badge="${esc(m.badge)}" hidden></span>` : ''}</a>`).join('');
       const userLinks = MP.config.userMenu.filter((m) => !m.dev || MP.config.devMode)
@@ -111,8 +114,8 @@
             <span class="hdr-user__who"><b>${esc(cur.name)}</b><small>${esc(cur.team)}${isLead ? ' · 파트장' : ''}</small></span>${ic('chevronDown', 14)}
           </summary>
           <div class="hdr-menu">
-            <label class="hdr-menu__field hdr-menu__field--only"><span class="text-muted cell-sub">담당자 변경 (화면 확인용)</span>
-              <select class="select" data-action="user" aria-label="담당자 변경">${options}</select></label>
+            <div class="hdr-menu__field hdr-menu__field--only"><span class="text-muted cell-sub" id="hdr-who-lbl">담당자 변경 (화면 확인용)</span>
+              <div class="hdr-who-list" role="listbox" aria-labelledby="hdr-who-lbl" data-role="users">${options}</div></div>
           </div>
         </details>
       </div>`;
@@ -126,13 +129,26 @@
         store().set('theme', b.dataset.setTheme);
         themeBox.innerHTML = themeSeg();
       });
-      el.querySelector('[data-action="user"]').onchange = (e) => store().set('userId', e.target.value);
+      const userBox = el.querySelector('[data-role="users"]');
+      userBox.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-user]');
+        if (!b) return;
+        el.querySelector('.hdr-user').open = false;
+        if (b.dataset.user !== cur.id) store().set('userId', b.dataset.user);
+      });
+      userBox.addEventListener('keydown', (e) => { // 위·아래 화살표로 이동
+        if (!['ArrowDown', 'ArrowUp'].includes(e.key)) return;
+        e.preventDefault();
+        const items = [...userBox.querySelectorAll('[data-user]')];
+        const i = items.indexOf(document.activeElement);
+        items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus();
+      });
       // 두 팝업(설정·담당자)은 하나만 열림. 담당자를 열면 콤보박스에 바로 초점
       const pops = [...el.querySelectorAll('.hdr-pop')];
       pops.forEach((d) => d.addEventListener('toggle', () => {
         if (!d.open) return;
         pops.forEach((o) => { if (o !== d) o.open = false; });
-        if (d.classList.contains('hdr-user')) d.querySelector('select').focus();
+        if (d.classList.contains('hdr-user')) (d.querySelector('.hdr-who.is-active') || d.querySelector('[data-user]')).focus();
       }));
       el.querySelector('.hdr-set').querySelectorAll('a').forEach((a) => a.addEventListener('click', () => { el.querySelector('.hdr-set').open = false; }));
 
