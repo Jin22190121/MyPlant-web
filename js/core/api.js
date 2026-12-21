@@ -170,6 +170,48 @@
       return lists.flat().sort((a, b) => b.time - a.time);
     },
 
+    /**
+     * 분기감시 판정 기록 (2026-12-21 사용자 결정): 매일 00:30 판정(최근 90일 추세 R²·경보 일수)이
+     * 오른 날(정상→주의·조치, 주의→조치)을 1건. 판정이 그 단계 아래로 내려간 날 = 해제
+     * 반환: getTagEvents 와 같은 모양 + source: 'quarterly', r2, alarmDays, limitDays, reason
+     */
+    async getQuarterlyLog(ids, from, to) {
+      if (!isMock()) return http('/quarterly-log', { ids: ids.join(','), from, to });
+      const D = 86400000, H = 3600000, NOW = MP.mock.NOW;
+      const M = MP.mock.measurements, J = MP.core.judge;
+      const rank = { normal: 0, caution: 1, alarm: 2 };
+      const judgeAt = (t) => Math.floor((t + 9 * H) / D) * D - 9 * H + 30 * 60000; // 그날 00:30 (KST)
+      const end = Math.min(to, NOW);
+      const look = 90; // 조회 시작 전 90일도 판정해서 이미 이어지던 건을 찾음
+      const nEval = Math.ceil((end - from) / D) + look;
+      const out = [];
+      ids.forEach((id) => {
+        const eq = MP.mock.equipment.find((e) => e.id === id);
+        if (!eq || eq.status === 'unknown') return;
+        M.points(eq).forEach((p) => {
+          const nAll = nEval + 89;
+          const s = M.series(eq, p, NOW - (nAll - 1) * D, NOW, nAll); // 하루 1점
+          const skip = Math.max(0, Math.floor((NOW - end) / D));
+          const runs = [];
+          let cur = null;
+          for (let k = 89; k < s.length - skip; k += 1) {
+            const q = J.quarterly(p, s.slice(k - 89, k + 1), 90);
+            const t = judgeAt(s[k][0]);
+            const lv = q.level === 'unknown' ? 'normal' : q.level;
+            if (cur && rank[lv] < rank[cur.level]) { cur.end = t; cur = null; }
+            if (lv !== 'normal' && (!cur || rank[lv] > rank[cur.level])) {
+              if (cur) { cur.end = t; cur.raised = true; } // 주의 → 조치로 오르면 주의 건은 그날 끝나고(raised) 조치 건이 새로 시작
+              cur = { equipmentId: eq.id, key: p.key, no: p.no, item: p.item, part: p.part, tagId: p.tagId, unit: p.unit, digits: p.digits,
+                time: t, end: null, level: lv, source: 'quarterly', r2: q.r2, alarmDays: q.alarmDays, limitDays: q.limitDays, reason: q.reason, overDays: k === 89 };
+              runs.push(cur);
+            }
+          }
+          runs.forEach((r) => { if (r.time <= to && (r.end === null || r.end >= from)) out.push({ ...r, ongoing: r.end === null }); });
+        });
+      });
+      return mock(out.sort((a, b) => b.time - a.time));
+    },
+
     /** 지금 경보범위를 벗어나 있는(주의·조치) 태그 수 — 상단 '경보기록' 숫자 */
     async getActiveAlarmCount(ids) {
       if (!isMock()) return (await http('/alarm-log/active-count', { ids: ids.join(',') })).count;
