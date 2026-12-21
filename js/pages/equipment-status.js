@@ -74,8 +74,8 @@
 
       const qs = (tab) => `#/status/${encodeURIComponent(eq.id)}?tab=${tab}`;
       const tabBar = tabs.map((t) => isAvailable(t, eq)
-        ? `<a class="seg-tab ${t.id === active ? 'is-active' : ''}" href="${qs(t.id)}">${MP.components.icon(t.icon, 16)}${esc(t.label)}${t.id === 'cases' && cases.length ? ` <span class="tab-count" title="처리 중 이력 ${cases.length}건">${cases.length}</span>` : ''}</a>`
-        : `<span class="seg-tab is-disabled" title="${esc(t.available(eq))}">${MP.components.icon(t.icon, 16)}${esc(t.label)}</span>`).join('');
+        ? `<a class="seg-tab ${t.id === active ? 'is-active' : ''}" data-tab="${esc(t.id)}" href="${qs(t.id)}">${MP.components.icon(t.icon, 16)}${esc(t.label)}${t.id === 'cases' && cases.length ? ` <span class="tab-count" title="처리 중 이력 ${cases.length}건">${cases.length}</span>` : ''}</a>`
+        : `<span class="seg-tab is-disabled" data-tab="${esc(t.id)}" title="${esc(t.available(eq))}">${MP.components.icon(t.icon, 16)}${esc(t.label)}</span>`).join('');
 
       return `
         <div class="status-head status-head--${esc(eq.status)}">

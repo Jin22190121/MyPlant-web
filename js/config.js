@@ -29,7 +29,7 @@ MyPlant.config = {
     { path: '/ai', label: 'AI검색', icon: 'sparkles', match: ['/ai'], accent: true },
   ],
   // 오른쪽 위 담당자 메뉴 (자주 쓰지 않는 개인·관리 화면). dev: true = 개발 모드에서만 보임
-  userMenu: [
+  userMenu: [ // 상단 오른쪽 설정(⚙) 버튼 메뉴 (2026-12-21: 담당자 메뉴에서 분리)
     { path: '/my-equipment', label: '내 기기 설정', icon: 'star' },
     { path: '/settings', label: '설정', icon: 'settings' },
     // 예측감시 모델 전체 관리 (관리자·파트장용, 2026-12-19 결정: 상단 메뉴가 아닌 설정 아래)

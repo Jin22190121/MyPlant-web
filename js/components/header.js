@@ -1,9 +1,11 @@
 /* =========================================================
    header.js — 상단 바 (2026-12-18 2차 개편)
-   [로고 My 발전소 · 호기]  [주 메뉴 알약: Dashboard · 상태감시 · 경보기록 · 이력관리 · AI검색]  …  [검색 /] [내 기기 캡슐 ▾] [테마] [담당자 ▾]
+   [로고 My 발전소]  [주 메뉴 알약: Dashboard · 상태감시 · 경보기록 · 이력관리 · AI검색]  …  [검색 /] [내 기기 캡슐 ▾] [설정 ⚙▾] [담당자 ▾]
+   * 설정 ⚙ = 화면 테마(밝게·어둡게) + userMenu(내 기기 설정·설정·예측 모델 관리·스타일 가이드) — 2026-12-21
+   * 담당자 ▾ = '담당자 변경' 콤보박스만 (열면 바로 초점)
    * 로고는 표시만 (홈 = Dashboard 메뉴 하나로 통일)
    * '내 기기' 캡슐 = 내 기기 수 + 조치·주의·정상 대수. 누르면 오른쪽에서 내 기기 목록(js/components/sidebar.js)이 열림 (단축키 [)
-   * 주 메뉴는 js/config.js 의 menu, 담당자 메뉴 항목은 userMenu
+   * 주 메뉴는 js/config.js 의 menu, 설정 메뉴 항목은 userMenu
    * 숫자(이상 대수, 진행 중 경보, 처리할 이력)는 화면을 옮길 때마다 다시 셈
    * 담당자 선택은 mock 화면 확인용. 백엔드 연동 시 로그인 사용자 표시로 바꾸면 됨
    ========================================================= */
@@ -57,7 +59,12 @@
     set('[data-badge="alarms"]', live, `내 기기에서 지금 진행 중인 경보 ${live}건`);
   }
 
-  const themeIcon = () => ic(store().get('theme') === 'dark' ? 'sun' : 'moon', 17);
+  /** 설정 메뉴 안 테마 버튼 (밝게·어둡게) */
+  const themeSeg = () => {
+    const t = store().get('theme');
+    return [['light', 'sun', '밝게'], ['dark', 'moon', '어둡게']].map(([v, i, l]) =>
+      `<button type="button" class="hdr-theme__btn ${t === v ? 'is-active' : ''}" data-set-theme="${v}" aria-pressed="${t === v}">${ic(i, 15)}${l}</button>`).join('');
+  };
 
   MP.components.header = {
     async render(el) {
@@ -86,33 +93,48 @@
         </form>
         <button class="hdr-cap" data-action="drawer" aria-controls="sidebar" aria-expanded="false" title="내 기기 목록 (단축키 [)">
           <span class="hdr-cap__ic">${ic('layers', 16)}</span>
-          <span class="hdr-cap__lbl">내 기기 <b data-count="mine"></b></span>
+          <span class="hdr-cap__lbl">내 기기 <b data-count="mine"></b>대</span>
           <span class="hdr-cap__dots" data-role="mine-dots"></span>
           <span class="hdr-cap__chev">${ic('chevronDown', 14)}</span>
         </button>
-        <button class="hdr-icon" data-action="theme" title="밝게/어둡게" aria-label="테마 바꾸기">${themeIcon()}</button>
-        <details class="hdr-user">
-          <summary title="담당자·개인 설정">
+        <details class="hdr-pop hdr-set">
+          <summary class="hdr-icon" title="설정 (화면 테마·내 기기·예측 모델 관리)" aria-label="설정">${ic('settings', 18)}</summary>
+          <div class="hdr-menu">
+            <div class="hdr-menu__field"><span class="text-muted cell-sub">화면 테마</span>
+              <div class="hdr-theme" role="group" aria-label="화면 테마" data-role="theme">${themeSeg()}</div></div>
+            ${userLinks}
+          </div>
+        </details>
+        <details class="hdr-pop hdr-user">
+          <summary title="담당자 변경">
             <span class="hdr-user__avatar" aria-hidden="true">${esc((cur.name || '?').slice(0, 1))}</span>
             <span class="hdr-user__who"><b>${esc(cur.name)}</b><small>${esc(cur.team)}${isLead ? ' · 파트장' : ''}</small></span>${ic('chevronDown', 14)}
           </summary>
           <div class="hdr-menu">
-            <label class="hdr-menu__field"><span class="text-muted cell-sub">담당자 바꾸기 (화면 확인용)</span>
-              <select class="select" data-action="user" aria-label="담당자 선택">${options}</select></label>
-            ${userLinks}
+            <label class="hdr-menu__field hdr-menu__field--only"><span class="text-muted cell-sub">담당자 변경 (화면 확인용)</span>
+              <select class="select" data-action="user" aria-label="담당자 변경">${options}</select></label>
           </div>
         </details>
       </div>`;
 
       el.querySelector('[data-action="drawer"]').onclick = () => MP.components.sidebar.toggle();
-      el.querySelector('[data-action="theme"]').onclick = (e) => {
+      const themeBox = el.querySelector('[data-role="theme"]');
+      themeBox.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-set-theme]');
+        if (!b) return;
         store().set('themeChosen', true);
-        store().set('theme', store().get('theme') === 'dark' ? 'light' : 'dark');
-        e.currentTarget.innerHTML = themeIcon();
-      };
+        store().set('theme', b.dataset.setTheme);
+        themeBox.innerHTML = themeSeg();
+      });
       el.querySelector('[data-action="user"]').onchange = (e) => store().set('userId', e.target.value);
-      const details = el.querySelector('.hdr-user');
-      details.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => { details.open = false; }));
+      // 두 팝업(설정·담당자)은 하나만 열림. 담당자를 열면 콤보박스에 바로 초점
+      const pops = [...el.querySelectorAll('.hdr-pop')];
+      pops.forEach((d) => d.addEventListener('toggle', () => {
+        if (!d.open) return;
+        pops.forEach((o) => { if (o !== d) o.open = false; });
+        if (d.classList.contains('hdr-user')) d.querySelector('select').focus();
+      }));
+      el.querySelector('.hdr-set').querySelectorAll('a').forEach((a) => a.addEventListener('click', () => { el.querySelector('.hdr-set').open = false; }));
 
       // 검색: 기능위치를 고르면 그 기기의 상태감시, 여러 개면 전체 기기 찾기로
       const form = el.querySelector('[data-role="search"]');
@@ -135,12 +157,11 @@
         document.addEventListener('keydown', (e) => {
           if (e.target.closest('input, textarea, select, [contenteditable]')) return;
           if (e.key === '/') { e.preventDefault(); document.querySelector('.hdr-search input')?.focus(); }
-          if (e.key === 'Escape') document.querySelector('.hdr-user')?.removeAttribute('open');
+          if (e.key === 'Escape') document.querySelectorAll('.hdr-pop').forEach((d) => d.removeAttribute('open'));
           if (e.key === '[') MP.components.sidebar.toggle();
         });
         document.addEventListener('click', (e) => {
-          const d = document.querySelector('.hdr-user');
-          if (d && d.open && !d.contains(e.target)) d.open = false;
+          document.querySelectorAll('.hdr-pop[open]').forEach((d) => { if (!d.contains(e.target)) d.open = false; });
         });
         window.addEventListener('myplant:routechange', () => {
           const h = document.getElementById('header');

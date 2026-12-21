@@ -176,4 +176,14 @@
   --scroll-thumb: linear-gradient(180deg, rgba(129, 140, 248, .55), rgba(56, 189, 248, .45));
   --scroll-thumb-hover: linear-gradient(180deg, #a78bfa, #38bdf8);
   --scroll-thumb-flat: rgba(129, 140, 248, .5);
+  /* 상태감시 탭 아이콘 (탭마다 다른 밝은 색) */
+  --tab-fg: #cbd5e1;
+  --tab-ic-default: #a5b4fc;
+  --tab-ic-all: #93c5fd;
+  --tab-ic-overview: #67e8f9;
+  --tab-ic-daily: #6ee7b7;
+  --tab-ic-quarterly: #fcd34d;
+  --tab-ic-predict: #c4b5fd;
+  --tab-ic-performance: #f9a8d4;
+  --tab-ic-cases: #fdba74;
 }

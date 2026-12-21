@@ -110,6 +110,17 @@
 .seg-tab .ic { opacity: .7; transition: transform .2s; }
 .seg-tab:hover .ic { transform: translateY(-1px); opacity: 1; }
 .seg-tab.is-active .ic { opacity: 1; filter: drop-shadow(0 1px 2px rgba(0,0,0,.25)); }
+/* 어두운 화면: 탭 아이콘을 탭마다 밝은 색으로 (2026-12-21, 색은 tokens.css --tab-ic-*) */
+[data-theme="dark"] .seg-tab { color: var(--tab-fg); }
+[data-theme="dark"] .seg-tab .ic { opacity: 1; color: var(--tab-ic, var(--tab-ic-default)); filter: drop-shadow(0 0 6px color-mix(in srgb, currentColor 35%, transparent)); }
+[data-theme="dark"] .seg-tab.is-active .ic { color: var(--color-text-inverse); }
+.seg-tab[data-tab="all"] { --tab-ic: var(--tab-ic-all); }
+.seg-tab[data-tab="overview"] { --tab-ic: var(--tab-ic-overview); }
+.seg-tab[data-tab="daily"] { --tab-ic: var(--tab-ic-daily); }
+.seg-tab[data-tab="quarterly"] { --tab-ic: var(--tab-ic-quarterly); }
+.seg-tab[data-tab="predict"] { --tab-ic: var(--tab-ic-predict); }
+.seg-tab[data-tab="performance"] { --tab-ic: var(--tab-ic-performance); }
+.seg-tab[data-tab="cases"] { --tab-ic: var(--tab-ic-cases); }
 .seg-tabs--sm .seg-tab { padding: 4px 12px; font-size: var(--fs-sm); }
 .card__ttl { display: inline-flex; align-items: center; gap: 8px; }
 .card__ic { width: 28px; height: 28px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; flex: none;
