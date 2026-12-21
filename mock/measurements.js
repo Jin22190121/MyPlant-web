@@ -148,12 +148,27 @@
     };
   }
 
+  /**
+   * 경보 수 줄이기 (2026-12-21 사용자 요청 '경보기록이 너무 많다'):
+   * 이상 효과가 없는 신호는 최근 기간(기준기간 이후)에 평균에서 1.7σ 넘게 벗어난 만큼을 40%로 줄임
+   * → 정상 신호가 우연히 2σ 밖에 3시간 머무는 일이 드묾. 기준기간 값(μ·σ 계산)은 그대로
+   */
+  const SOFT_Z = 1.7, SOFT_K = 0.4;
+  function soften(point, t, v) {
+    if (point.effect || point.mean == null || !point.sigma) return v;
+    if (t <= NOW - MP.config.tagAlarm.baselineToDaysAgo * D) return v;
+    const z = (v - point.mean) / point.sigma;
+    const a = Math.abs(z);
+    return a <= SOFT_Z ? v : point.mean + Math.sign(z) * (SOFT_Z + (a - SOFT_Z) * SOFT_K) * point.sigma;
+  }
+
   function rawSeries(eq, point, from, to, maxPoints) {
     const step = Math.max(H, Math.ceil((to - from) / maxPoints / H) * H);
     const out = [];
     for (let t = Math.ceil(from / step) * step; t <= Math.min(to, NOW); t += step) {
       const { cyc, noise } = partsAt(eq, point, t);
       let v = point.base + effectAt(point, t) + point.span * (cyc + noise);
+      v = soften(point, t, v);
       if (t === NOW && point.value != null) v = point.value; // 현재값과 일치
       out.push([t, +v.toFixed(point.digits + 1)]);
     }

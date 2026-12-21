@@ -177,32 +177,46 @@
     return Math.abs((v - p.mean) / p.sigma) > MP.config.tagAlarm.actionSigma || v > p.normalMax || v < p.normalMin ? 'alarm' : 'caution';
   };
   /**
-   * 태그 하나의 경보 발생 건 (1시간 값 시계열에서)
-   *  · 경보범위(μ±2σ) 밖이 onDelayHours 시간 이상 이어지면 '발생' 1건 (순간 튐은 제외)
-   *  · 범위 안으로 돌아오면 '해제', 기간 끝에도 밖이면 '진행 중'(end = null)
-   *  · 건의 등급 = 그 사이 가장 높은 단계 (3σ·설계범위 초과가 한 번이라도 있으면 조치)
-   *  · carried = 조회 시작 전부터 이어진 건 (실제 시작 시각은 호출한 쪽에서 더 거슬러 찾음)
+   * 경보 건 묶기 (상시감시·예측감시 공통). levelAt(t, v) → 'normal'|'caution'|'alarm', zAt(t, v) → 이탈 σ
+   *  · 범위 밖이 onDelayHours 시간 이상 이어지면 '발생' 1건 (순간 튐은 제외)
+   *  · 범위 안으로 돌아와도 offDelayHours 안에 다시 벗어나면 같은 건으로 이어 봄 (경보 깜빡임 방지, 2026-12-21)
+   *    offDelayHours 동안 계속 안이면 처음 돌아온 시각에 '해제'
+   *  · 기간 끝에도 밖이면 '진행 중'(end = null). 건의 등급 = 그 사이 가장 높은 단계
+   *  · carried = 조회 시작 전부터 이어진 건
    */
-  judge.tagEvents = function (p, series, winFrom, isNow = true) {
-    const { onDelayHours } = MP.config.tagAlarm;
+  judge.groupEvents = function (series, levelAt, zAt, winFrom, nowOut, base = {}) {
+    const { onDelayHours: on, offDelayHours: off = 0 } = MP.config.tagAlarm;
     const out = [];
-    let run = null;
-    const close = (endT) => {
-      if (run && run.n >= onDelayHours) out.push({ ...run, end: endT });
-      run = null;
-    };
+    let run = null, back = null, quiet = 0;
+    const close = (endT) => { if (run && run.n >= on) out.push({ ...run, end: endT }); run = null; back = null; quiet = 0; };
     series.forEach(([t, v]) => {
-      const lv = judge.levelOf(p, v);
-      if (lv === 'normal') { close(t); return; }
-      if (!run) run = { time: t, n: 0, level: 'caution', peakZ: 0, carried: t <= winFrom };
+      const lv = levelAt(t, v);
+      if (lv === 'normal') {
+        if (!run) return;
+        if (run.n < on) { close(t); return; } // 확정 전 순간 튐은 버림
+        if (back === null) back = t;
+        quiet += 1;
+        if (quiet >= off) close(back);
+        return;
+      }
+      if (!run) run = { ...base, time: t, n: 0, level: 'caution', peakZ: 0, carried: t <= winFrom };
+      back = null; quiet = 0;
       run.n += 1;
       if (lv === 'alarm') run.level = 'alarm';
-      const z = (v - p.mean) / p.sigma;
+      const z = zAt(t, v);
       if (Math.abs(z) > Math.abs(run.peakZ)) run.peakZ = z;
     });
-    // 지금도 밖: 지연 시간을 못 채웠어도 현재 판정이 주의·조치면 '진행 중'
-    if (run && (run.n >= onDelayHours || (isNow && judge.tag(p).status !== 'normal'))) out.push({ ...run, end: null });
+    if (run) {
+      if (back !== null) close(back); // 돌아왔지만 아직 offDelay 전 → 돌아온 시각에 해제
+      else if (run.n >= on || nowOut) out.push({ ...run, end: null });
+    }
     return out;
+  };
+
+  /** 태그 하나의 상시감시 경보 발생 건 (1시간 값 시계열에서) — 규칙은 groupEvents */
+  judge.tagEvents = function (p, series, winFrom, isNow = true) {
+    return judge.groupEvents(series, (t, v) => judge.levelOf(p, v), (t, v) => (v - p.mean) / p.sigma, winFrom,
+      isNow && judge.tag(p).status !== 'normal');
   };
 
   MP.core.judge = judge;

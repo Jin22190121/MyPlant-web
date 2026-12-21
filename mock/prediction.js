@@ -206,25 +206,17 @@
     return { z, level: zs.length ? lv : 'normal', mu: s.length ? s[s.length - 1][2] : null, sd: s.length ? s[0][3] : null };
   }
 
-  /** 예측 경보 발생 건 (지속 onDelayHours 이상). 반환 형식은 api.getTagEvents 와 같게 + source: 'predict' */
+  /** 예측 경보 발생 건 (지속 onDelayHours 이상, offDelayHours 안 재이탈은 같은 건). 반환 형식은 api.getTagEvents 와 같게 + source: 'predict' */
   function events(eq, from, to) {
     if (eq.status === 'unknown') return [];
-    const c = MP.config.predict;
     const out = [];
     M.points(eq).forEach((p) => {
       const s = series(eq, p, from, to, Math.ceil((to - from) / H) + 1);
-      let run = null;
-      const close = (endT) => { if (run && run.n >= c.onDelayHours) out.push({ ...run, end: endT }); run = null; };
-      s.forEach(([t, v, mu, sd]) => {
-        const z = (v - mu) / sd;
-        const lv = levelOf(z);
-        if (lv === 'normal') { close(t); return; }
-        if (!run) run = { equipmentId: eq.id, key: p.key, no: p.no, item: p.item, part: p.part, tagId: p.tagId, unit: p.unit, digits: p.digits, value: p.value, time: t, n: 0, nA: 0, level: 'caution', peakZ: 0, source: 'predict' };
-        run.n += 1;
-        if (lv === 'alarm') { run.nA += 1; if (run.nA >= c.onDelayHours) run.level = 'alarm'; }
-        if (Math.abs(z) > Math.abs(run.peakZ)) run.peakZ = z;
-      });
-      if (run && run.n >= c.onDelayHours) out.push({ ...run, end: to >= NOW - H ? null : to });
+      const zOf = Object.fromEntries(s.map(([t, v, mu, sd]) => [t, (v - mu) / sd]));
+      // 묶는 규칙은 상시감시와 같음 (judge.groupEvents: 3시간 지속 발생, 12시간 안에 다시 벗어나면 같은 건)
+      const evs = MP.core.judge.groupEvents(s, (t) => levelOf(zOf[t]), (t) => zOf[t], from, false,
+        { equipmentId: eq.id, key: p.key, no: p.no, item: p.item, part: p.part, tagId: p.tagId, unit: p.unit, digits: p.digits, value: p.value, source: 'predict' });
+      evs.forEach((e) => out.push({ ...e, end: e.end === null && to < NOW - H ? to : e.end }));
     });
     return out.map((e) => ({ ...e, ongoing: e.end === null })).sort((a, b) => b.time - a.time);
   }

@@ -75,6 +75,7 @@ MyPlant.config = {
     sigma: 2,
     actionSigma: 3,
     onDelayHours: 3,   // 경보 발생 인정: 경보범위 밖이 이 시간(1시간 값 기준) 이상 계속될 때 (순간 튐 제외, Claude 가정)
+    offDelayHours: 12, // 해제 인정: 범위 안이 이 시간 이상 계속될 때. 그 전에 다시 벗어나면 같은 건 (깜빡임 방지, 2026-12-21 Claude 가정)
     eventDays: 3,      // 상시감시 '경보 발생 이력'에 보여줄 기간 (오늘 포함 최근 3일)
     // 기준기간: 정상운전 이력 구간 (오늘 기준 며칠 전 ~ 며칠 전). 분기감시 대상 기간(최근 90일)과 겹치지 않게 함
     baselineFromDaysAgo: 365,
