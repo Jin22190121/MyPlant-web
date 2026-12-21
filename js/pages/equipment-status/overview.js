@@ -4,6 +4,7 @@
    * 오른쪽: 기본 정보(PMBD 분류) + 계측 포인트 표(부위·항목·단위·PI Tag ID·명칭·설계 정상범위·경보범위·중요도)
    * 경보범위 = 정상운전 기준기간 평균 μ ± 2σ (config.tagAlarm)
    * 표 행 / 도면 번호 클릭 → 시계열 팝업
+   * 모두보기 요약(summary) = 도면 + 기본 정보 (2026-12-21)
    ========================================================= */
 (function (MP) {
   const { dataTable, equipmentDiagram } = MP.components;
@@ -12,10 +13,10 @@
 
   const statusMap = (points) => Object.fromEntries(points.map((p) => [p.no, MP.core.judge.tag(p).status]));
 
-  function specHtml(eq, pf) {
+  function specHtml(eq, pf, cls = 'kv kv--2col') {
     const r = eq.rated || {};
     const pump = classKind(eq.classCode) === 'pump';
-    return `<dl class="kv kv--2col">
+    return `<dl class="${cls}">
       <dt>설비유형</dt><dd>${esc(classLabel(eq.classCode))}</dd>
       <dt>계통</dt><dd>${esc(eq.systemCode)} ${esc(eq.system)}</dd>
       <dt>제작사/모델</dt><dd>${esc(pf.maker)} / ${esc(pf.model)}</dd>
@@ -72,10 +73,14 @@
       </div>`;
     },
 
-    /** 모두보기용 요약 */
+    /** 모두보기용 요약: 도면 + 그 아래 기본 정보 (2열 4칸, 2026-12-21 사용자 요청) */
     async summary(eq) {
       const ov = await MP.core.api.getEquipmentOverview(eq.id);
-      return equipmentDiagram({ classCode: eq.classCode, points: ov.points, statusByNo: statusMap(ov.points) });
+      return `${equipmentDiagram({ classCode: eq.classCode, points: ov.points, statusByNo: statusMap(ov.points) })}
+        <div class="ov-sum">
+          <div class="ov-sum__ttl">기본 정보 <span class="text-muted cell-sub">(PMBD 분류 · 가상)</span></div>
+          ${specHtml(eq, ov.profile, 'kv kv--sum')}
+        </div>`;
     },
   };
 })(window.MyPlant);

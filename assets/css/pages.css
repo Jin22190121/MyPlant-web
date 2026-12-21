@@ -549,6 +549,11 @@
    ========================================================= */
 .fit--all { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .fit--all > .fit__cell:first-child { grid-row: span 2; }
+/* 모두보기 › 기기정보: 도면 아래 기본 정보 (dt dd 두 쌍씩 한 줄) */
+.ov-sum { margin-top: var(--space-3); padding: var(--space-3); border-radius: var(--radius-md); background: var(--color-surface-alt); border: 1px solid var(--color-border); }
+.ov-sum__ttl { font-size: var(--fs-sm); font-weight: var(--fw-bold); margin-bottom: var(--space-2); }
+.kv--sum { grid-template-columns: max-content minmax(0, 1fr) max-content minmax(0, 1fr); gap: 6px var(--space-3); font-size: var(--fs-sm); }
+.kv--sum dd { font-weight: 600; overflow-wrap: anywhere; }
 .fit--predict { position: relative; height: var(--fit-h); min-height: 640px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); grid-template-rows: auto minmax(0, 1fr); }
 .fit--predict .pr-env { grid-column: 1 / -1; }
 @media (max-width: 1100px) { .fit--predict { height: auto; grid-template-columns: 1fr; grid-template-rows: none; } }
