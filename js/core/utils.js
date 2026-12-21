@@ -45,5 +45,14 @@
     return i < 0 ? 99 : i;
   };
 
+  /**
+   * 그림 파일 주소. 평소에는 경로 그대로 쓰고, 'HTML 파일 1개' 배포본(npm run single)에서는
+   * 파일 안에 넣어 둔 그림(window.MyPlantAssets, data: 주소)을 씀
+   */
+  utils.asset = function (path) {
+    const box = window.MyPlantAssets;
+    return (box && box[path]) || path;
+  };
+
   MP.core.utils = utils;
 })(window.MyPlant);

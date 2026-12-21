@@ -19,7 +19,7 @@
         data-point="${p.no}" data-trend-key="${esc(p.key)}" title="${p.no}. ${esc(p.part)} — ${esc(p.item)} (클릭: 시계열)">${p.no}</button>`;
     }).join('');
     return `<figure class="dg" ${maxHeight ? `style="max-width:calc(${maxHeight} * 1.667)"` : ''}>
-      <div class="dg__canvas"><img src="assets/img/diagrams/${esc(file)}" alt="${esc(classCode)} 도면">${marks}</div>
+      <div class="dg__canvas"><img src="${esc(MP.core.utils.asset(`assets/img/diagrams/${file}`))}" alt="${esc(classCode)} 도면">${marks}</div>
     </figure>`;
   };
 

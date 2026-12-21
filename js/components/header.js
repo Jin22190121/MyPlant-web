@@ -73,7 +73,7 @@
 
       el.innerHTML = `<div class="hdr">
         <div class="hdr-brand" aria-label="${esc(MP.config.appName)}">
-          <img src="assets/img/logo.svg" alt="" width="34" height="34">
+          <img src="${esc(MP.core.utils.asset('assets/img/logo.svg'))}" alt="" width="34" height="34">
           <span class="hdr-brand__txt"><b>${esc(MP.config.appName)}</b></span>
         </div>
         <nav class="hdr-nav" aria-label="주 메뉴">${nav}<span class="hdr-nav__glider" aria-hidden="true"></span></nav>
