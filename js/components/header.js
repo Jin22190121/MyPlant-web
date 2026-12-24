@@ -4,7 +4,7 @@
    * 설정 ⚙ = 화면 테마(밝게·어둡게) + userMenu(내 기기 설정·설정·예측 모델 관리·스타일 가이드) — 2026-12-21
    * 담당자 ▾ = '담당자 변경' 목록만 (누르면 담당자 목록이 바로 펼쳐짐, 고르면 닫히고 화면이 그 담당자로)
    * 로고는 표시만 (홈 = Dashboard 메뉴 하나로 통일)
-   * '내 기기' 캡슐 = 내 기기 수 + 조치·주의·정상 대수. 누르면 오른쪽에서 내 기기 목록(js/components/sidebar.js)이 열림 (단축키 [)
+   * '내 기기 목록' 버튼 (기기 수·경보 숫자 없음, 2026-12-24 사용자 요청). 누르면 오른쪽에서 내 기기 목록(js/components/sidebar.js)이 열림 (단축키 [)
    * 주 메뉴는 js/config.js 의 menu, 설정 메뉴 항목은 userMenu
    * 숫자(이상 대수, 진행 중 경보, 처리할 이력)는 화면을 옮길 때마다 다시 셈
    * 담당자 선택은 mock 화면 확인용. 백엔드 연동 시 로그인 사용자 표시로 바꾸면 됨
@@ -43,9 +43,7 @@
     if (!el || !el.querySelector('.hdr')) return;
     const [user, mine, cases] = await Promise.all([api().getCurrentUser(), api().getMyEquipment(), api().getCases()]);
     const n = (st) => mine.filter((e) => e.status === st).length;
-    el.querySelector('[data-count="mine"]').textContent = mine.length;
-    const caps = el.querySelector('[data-role="mine-dots"]');
-    caps.innerHTML = ['alarm', 'caution', 'normal'].map((st) => `<span class="hdr-cap__n hdr-cap__n--${st}" title="${MP.core.utils.statusLabel(st)} ${n(st)}대">${n(st)}</span>`).join('');
+    el.querySelector('[data-action="drawer"]').title = `내 기기 목록 ${mine.length}대 — 조치 ${n('alarm')} · 주의 ${n('caution')} · 정상 ${n('normal')} (단축키 [)`;
     const set = (sel, cnt, title) => {
       const b = el.querySelector(sel);
       if (!b) return;
@@ -96,8 +94,7 @@
         </form>
         <button class="hdr-cap" data-action="drawer" aria-controls="sidebar" aria-expanded="false" title="내 기기 목록 (단축키 [)">
           <span class="hdr-cap__ic">${ic('layers', 16)}</span>
-          <span class="hdr-cap__lbl">내 기기 <b data-count="mine"></b>대</span>
-          <span class="hdr-cap__dots" data-role="mine-dots"></span>
+          <span class="hdr-cap__lbl">내 기기 목록</span>
           <span class="hdr-cap__chev">${ic('chevronDown', 14)}</span>
         </button>
         <details class="hdr-pop hdr-set">

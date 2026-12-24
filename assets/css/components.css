@@ -62,12 +62,6 @@
 .hdr-cap[aria-expanded="true"] { background: linear-gradient(135deg, #6366f1, #0ea5e9); }
 .hdr-cap[aria-expanded="true"] .hdr-cap__chev { transform: rotate(180deg); }
 .hdr-cap__ic { width: 28px; height: 28px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; background: rgba(255,255,255,.18); }
-.hdr-cap__lbl b { font-weight: 900; margin-left: 2px; }
-.hdr-cap__dots { display: inline-flex; gap: 4px; }
-.hdr-cap__n { min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; color: #fff; }
-.hdr-cap__n--alarm { background: #e11d48; box-shadow: 0 0 0 2px rgba(255,255,255,.25); }
-.hdr-cap__n--caution { background: #f59e0b; color: #1f1300; }
-.hdr-cap__n--normal { background: rgba(16, 185, 129, .9); }
 .hdr-cap__chev { display: inline-flex; opacity: .8; transition: transform .2s; }
 
 .hdr-icon {
@@ -233,8 +227,7 @@ a.btn--primary { color: #fff; }
 .tile--op-stop:not(.tile--alarm):not(.tile--caution) { filter: saturate(.55); }
 .tile--alarm   { background: var(--tile-alarm-bg); color: var(--tile-alarm-fg); box-shadow: var(--tile-alarm-glow); animation: tile-blink 1.6s ease-in-out infinite; }
 .tile--caution { background: var(--tile-caution-bg); color: var(--tile-caution-fg); box-shadow: var(--tile-caution-glow); }
-.tile--normal  { background: var(--tile-calm-bg); color: var(--tile-calm-fg); border-color: var(--tile-calm-border); box-shadow: 0 2px 8px rgba(15, 23, 42, .05); }
-.tile--normal .tile__status { color: var(--tile-calm-ok); }
+.tile--normal  { background: var(--tile-normal-bg); color: var(--tile-normal-fg); border-color: var(--tile-normal-border); box-shadow: 0 2px 8px rgba(15, 23, 42, .05); }
 .tile--unknown { background: var(--tile-unknown-bg); color: var(--tile-unknown-fg); border: 2px dashed var(--tile-unknown-border); }
 @keyframes tile-blink { 50% { box-shadow: 0 0 0 4px rgba(225, 29, 72, .35), 0 10px 24px rgba(225, 29, 72, .32); } }
 @media (prefers-reduced-motion: reduce) { .tile--alarm { animation: none; } }

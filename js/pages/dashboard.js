@@ -3,7 +3,8 @@
    * 맨 위: 오늘 할 일(이력 건: 검토·승인·목표일 임박·지속 모니터링) + 내 기기 상태 비율(도넛)
    * '내 기기 설정'에서 저장한 기기를 설비유형별로 묶어 상태 타일(바둑판)로 표시
    * 정렬: 기능위치순 / 위험도순 (store.dashboardSort, 브라우저에 기억)
-   * 상태별 대수는 오른쪽 위 도넛에서만 (위쪽 큰 상태 칩은 2026-12-24 색 단순화로 뺌)
+   * 상태별 대수는 오른쪽 위 '내 기기 현황'(도넛)에서만. 제목 옆은 기준 시각만, '내 기기 상태' 옆 설명 없음 (2026-12-24)
+   * (위쪽 큰 상태 칩은 2026-12-24 색 단순화로 뺌)
    * 타일 오른쪽 아래 '통지 N건' → CMTAS 통지조회 팝업 (statusTile.bindNotices)
    * 색 단순화 (2026-12-24 사용자 요청): 오늘 할 일 점 = 한 가지 색, 설비유형별 상태 칩 = 테두리만
    ========================================================= */
@@ -120,7 +121,7 @@
         <div class="page-header dash-head">
           <div>
             <span class="eyebrow">MY PLANT · ${esc(plantNames.join(' · '))}</span>
-            <h1>Dashboard <span class="text-muted dash-head__sub">${esc(MP.components.caseUi.dt(MP.components.caseUi.now()))} 기준 · 내 기기 ${mine.length}대</span></h1>
+            <h1>Dashboard <span class="text-muted dash-head__sub">${esc(MP.components.caseUi.dt(MP.components.caseUi.now()))}</span></h1>
           </div>
         </div>
 
@@ -129,7 +130,8 @@
             <div class="hero__head"><b>오늘 할 일 <span class="hero__total">${todoTotal}</span> 건</b><a href="#/cases">이력관리에서 모두 보기 →</a></div>
             <div class="hero__grid">${todoCards(todo, user, lead)}</div>
           </section>
-          <section class="card donut-card" aria-label="내 기기 상태 비율">
+          <section class="card donut-card" aria-label="내 기기 현황">
+            <h2 class="donut-card__title">내 기기 현황</h2>
             ${donut(mine)}
             <div class="donut-card__foot">
               <span class="op-summary">${Object.keys(MP.config.opStates).map((k) => `${MP.components.opChip(k)} <b>${mine.filter((e) => (e.opState || 'run') === k).length}</b>`).join('')}</span>
@@ -140,7 +142,6 @@
 
         <div class="toolbar dash-tools">
           <b>내 기기 상태</b>
-          <span class="text-muted cell-sub">기기 상태 = 상시감시·분기감시 중 높은 단계 · 통지 = CMTAS 통지 건 (누르면 통지조회) · 타일을 누르면 상태감시로</span>
           <span style="margin-left:auto"></span>
           <div class="segmented" role="group" aria-label="정렬">
             <button class="btn ${sort === 'code' ? 'is-active' : ''}" data-sort="code">기능위치순</button>
