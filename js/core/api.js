@@ -296,6 +296,22 @@
     },
 
     /** 기기별 처리 중(종결 전) 이력 건 수: { 기기 id: 건수 } */
+    /** CMTAS 통지 건수 { 기능위치: 건수 } (Dashboard 타일 '통지 N건') */
+    async getNoticeCounts(ids) {
+      if (!isMock()) return http('/notices/counts', { ids: ids.join(',') });
+      const out = Object.fromEntries(ids.map((id) => [id, 0]));
+      MP.mock.notifications.forEach((n) => { if (n.equipmentId in out) out[n.equipmentId] += 1; });
+      return mock(out);
+    },
+
+    /** CMTAS 통지 목록 (대상통지 = 이 기능위치의 통지, 발행일 최신순). 행마다 plantShort(발전소명) 포함 */
+    async getNotices(equipmentId) {
+      if (!isMock()) return http(`/equipment/${encodeURIComponent(equipmentId)}/notices`);
+      const short = Object.fromEntries(MP.mock.plants.map((p) => [p.id, p.short || p.name]));
+      return mock(MP.mock.notifications.filter((n) => n.equipmentId === equipmentId)
+        .map((n) => ({ ...n, plantShort: short[n.plantId] })));
+    },
+
     async getOpenCaseCounts() {
       if (!isMock()) return http('/cases/open-counts');
       const out = {};

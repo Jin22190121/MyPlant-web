@@ -60,6 +60,14 @@
   --tile-unknown-fg: #6b7280;
   --tile-unknown-border: #cbd2d9;
   --tile-min-width: 160px;
+  /* Dashboard 정상 타일 = 차분한 기본색 (색 단순화 2026-12-24). 정상은 점 하나만 초록 */
+  --tile-calm-bg: linear-gradient(145deg, #ffffff, #f4f6fb);
+  --tile-calm-fg: #1e293b;
+  --tile-calm-border: #e2e8f0;
+  --tile-calm-ok: #16a34a;
+  --notice-fg: #334155;          /* 타일 '통지 N건' 글자 */
+  --notice-calm-bg: #eef2f7;     /* 정상 타일 위 '통지 N건' 바탕 */
+  --todo-dot: #e0e7ff;           /* 오늘 할 일 카드 점 (한 가지 색) */
 
   /* --- 차트 (js/components/svgChart.js) --- */
   --chart-1: #2563eb;   /* 기본 계열 / 시험성적서 */
@@ -155,6 +163,11 @@
   --tile-unknown-bg: #1f2937;
   --tile-unknown-fg: #9ca3af;
   --tile-unknown-border: #4b5563;
+  --tile-calm-bg: linear-gradient(145deg, #1e293b, #172033);
+  --tile-calm-fg: #e2e8f0;
+  --tile-calm-border: #334155;
+  --tile-calm-ok: #4ade80;
+  --notice-calm-bg: rgba(255, 255, 255, .08);
   --chart-1: #60a5fa;
   --chart-2: #c084fc;
   --predict: #c4b5fd;

@@ -3,7 +3,9 @@
    * 맨 위: 오늘 할 일(이력 건: 검토·승인·목표일 임박·지속 모니터링) + 내 기기 상태 비율(도넛)
    * '내 기기 설정'에서 저장한 기기를 설비유형별로 묶어 상태 타일(바둑판)로 표시
    * 정렬: 기능위치순 / 위험도순 (store.dashboardSort, 브라우저에 기억)
-   * 상단 요약: 상태별 대수 (색 범례 겸용)
+   * 상태별 대수는 오른쪽 위 도넛에서만 (위쪽 큰 상태 칩은 2026-12-24 색 단순화로 뺌)
+   * 타일 오른쪽 아래 '통지 N건' → CMTAS 통지조회 팝업 (statusTile.bindNotices)
+   * 색 단순화 (2026-12-24 사용자 요청): 오늘 할 일 점 = 한 가지 색, 설비유형별 상태 칩 = 테두리만
    ========================================================= */
 (function (MP) {
   const { card, dataTable, statusBadge, statusTile } = MP.components;
@@ -33,17 +35,17 @@
     const nPlan = appr.filter((c) => c.status === 'planApproval').length;
     const approver = !lead && ui.approverOf(user.id);
     const cards = [
-      { label: '검토 대기·검토 중', n: t.review.length, color: '#fb7185', href: '#/cases?scope=mine',
+      { label: '검토 대기·검토 중', n: t.review.length, href: '#/cases?scope=mine',
         sub: oldest ? `자동 생성 · 가장 오래된 건 ${md(oldest.firstAt)}` : '새로 생긴 건이 없습니다' },
-      { label: lead ? '내가 승인할 건' : '파트장 승인 대기', n: appr.length, color: '#c4b5fd', href: lead ? '#/cases?scope=approve' : '#/cases?scope=mine',
+      { label: lead ? '내가 승인할 건' : '파트장 승인 대기', n: appr.length, href: lead ? '#/cases?scope=approve' : '#/cases?scope=mine',
         sub: appr.length ? `계획 ${nPlan} · 종결 ${appr.length - nPlan}${approver ? ` — ${approver.name} 파트장` : ''}` : '대기 중인 요청 없음' },
-      { label: '조치 목표일 임박 (7일)', n: t.dueSoon.length, color: '#7dd3fc', href: '#/cases?scope=mine&status=inProgress',
+      { label: '조치 목표일 임박 (7일)', n: t.dueSoon.length, href: '#/cases?scope=mine&status=inProgress',
         sub: t.dueSoon.length ? t.dueSoon.slice(0, 2).map((c) => `${c.plan.type} ${ui.day(c.plan.due).slice(5).replace('-', '/')}`).join(' · ') : '임박한 조치 없음' },
-      { label: '지속 모니터링', n: t.monitor.length, color: '#6ee7b7', href: '#/cases?scope=mine&status=monitor',
+      { label: '지속 모니터링', n: t.monitor.length, href: '#/cases?scope=mine&status=monitor',
         sub: t.monitor.length ? t.monitor.slice(0, 1).map((c) => `${eqShort(c)} ${c.tagItem} — ${ui.noAlarmDays(c)}일째 무경보`).join('') : '모니터링 중인 건 없음' },
     ];
     return cards.map((c) => `<a class="todo-card" href="${c.href}">
-      <span class="todo-card__label"><i style="--dot:${c.color}"></i>${esc(c.label)}</span>
+      <span class="todo-card__label"><i></i>${esc(c.label)}</span>
       <b class="todo-card__n">${c.n}</b>
       <span class="todo-card__sub">${esc(c.sub)}</span></a>`).join('');
   }
@@ -89,11 +91,12 @@
 
       const sort = MP.core.store.get('dashboardSort') || 'code';
       const plantName = Object.fromEntries(plants.map((p) => [p.id, p.name]));
+      const plantShort = Object.fromEntries(plants.map((p) => [p.id, p.short || p.name]));
       const multiPlant = new Set(mine.map((e) => e.plantId)).size > 1;
       const ids = mine.map((e) => e.id);
       const alarms = (await MP.core.api.getAlarms()).filter((a) => ids.includes(a.equipmentId));
       const openCases = await MP.core.api.getOpenCaseCounts();
-      const predict = await MP.core.api.getPredictStatus(ids); // 예측감시 참고 판정 (타일 색에는 넣지 않고 '예측' 표시만)
+      const notices = await MP.core.api.getNoticeCounts(ids); // CMTAS 통지 건수 (타일 '통지 N건')
       const allCases = await MP.core.api.getCases();
       const lead = !!(MP.mock.users || []).find((u) => u.id === user.id && u.lead);
       const todo = MP.components.caseUi.todo(allCases, user.id);
@@ -106,9 +109,9 @@
         if (!items.length) return '';
         return card({
           title: `${classLabel(cls)} (${items.length})`,
-          actions: `<span class="count-chips">${countChips(items)}</span>`,
+          actions: `<span class="count-chips count-chips--quiet">${countChips(items)}</span>`,
           body: `<div class="tile-grid">${items.map((e) => statusTile({
-            id: e.id, name: e.name, status: e.status, opState: e.opState, plantName: multiPlant ? plantName[e.plantId] : '', openCases: openCases[e.id] || 0, predict: predict[e.id],
+            id: e.id, name: e.name, status: e.status, opState: e.opState, plantName: multiPlant ? plantName[e.plantId] : '', plantShort: plantShort[e.plantId], notices: notices[e.id] || 0,
           })).join('')}</div>`,
         });
       }).join('');
@@ -119,7 +122,6 @@
             <span class="eyebrow">MY PLANT · ${esc(plantNames.join(' · '))}</span>
             <h1>Dashboard <span class="text-muted dash-head__sub">${esc(MP.components.caseUi.dt(MP.components.caseUi.now()))} 기준 · 내 기기 ${mine.length}대</span></h1>
           </div>
-          <div class="count-chips count-chips--summary">${countChips(mine, true)}</div>
         </div>
 
         <div class="dash-top">
@@ -138,7 +140,7 @@
 
         <div class="toolbar dash-tools">
           <b>내 기기 상태</b>
-          <span class="text-muted cell-sub">기기 상태 = 상시감시·분기감시 중 높은 단계 · ${MP.components.icon('cases', 12)} = 처리 중 이력 건 · 타일을 누르면 상태감시로</span>
+          <span class="text-muted cell-sub">기기 상태 = 상시감시·분기감시 중 높은 단계 · 통지 = CMTAS 통지 건 (누르면 통지조회) · 타일을 누르면 상태감시로</span>
           <span style="margin-left:auto"></span>
           <div class="segmented" role="group" aria-label="정렬">
             <button class="btn ${sort === 'code' ? 'is-active' : ''}" data-sort="code">기능위치순</button>
@@ -172,7 +174,9 @@
         MP.core.store.set('dashboardSort', b.dataset.sort);
         MP.core.router.refresh();
       }));
-      return MP.components.dataTable.bindRowLinks(root);
+      const offRows = MP.components.dataTable.bindRowLinks(root);
+      const offNotices = MP.components.statusTile.bindNotices(root);
+      return () => { if (typeof offRows === 'function') offRows(); offNotices(); };
     },
   });
 })(window.MyPlant);
