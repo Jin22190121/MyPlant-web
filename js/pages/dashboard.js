@@ -3,7 +3,7 @@
    * 맨 위: 오늘 할 일(이력 건: 검토·승인·목표일 임박·지속 모니터링) + 내 기기 상태 비율(도넛)
    * '내 기기 설정'에서 저장한 기기를 설비유형별로 묶어 상태 타일(바둑판)로 표시
    * 정렬: 기능위치순 / 위험도순 (store.dashboardSort, 브라우저에 기억)
-   * 상태별 대수는 오른쪽 위 '내 기기 현황'(도넛)에서만. 제목 옆은 기준 시각만, '내 기기 상태' 옆 설명 없음 (2026-12-24)
+   * 상태별 대수는 오른쪽 위 '내 기기 현황'(도넛)에서만. 제목 옆 시각 없음, '내 기기 상태' 옆 설명 없음 (2026-12-24)
    * (위쪽 큰 상태 칩은 2026-12-24 색 단순화로 뺌)
    * 타일 오른쪽 아래 '통지 N건' → CMTAS 통지조회 팝업 (statusTile.bindNotices)
    * 색 단순화 (2026-12-24 사용자 요청): 오늘 할 일 점 = 한 가지 색, 설비유형별 상태 칩 = 테두리만
@@ -121,7 +121,7 @@
         <div class="page-header dash-head">
           <div>
             <span class="eyebrow">MY PLANT · ${esc(plantNames.join(' · '))}</span>
-            <h1>Dashboard <span class="text-muted dash-head__sub">${esc(MP.components.caseUi.dt(MP.components.caseUi.now()))}</span></h1>
+            <h1>Dashboard</h1>
           </div>
         </div>
 
