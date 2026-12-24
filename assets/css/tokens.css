@@ -24,10 +24,10 @@
   /* --- Dashboard '오늘 할 일' 카드 --- */
   --hero-bg: radial-gradient(500px 200px at 100% 0%, rgba(56, 189, 248, .35), transparent 70%),
              linear-gradient(120deg, #312e81, #4338ca 45%, #2563eb);
-  /* Dashboard '오늘 할 일' 바탕: 깊은 남색 그라데이션 (보라보다 차분하게, 2026-12-24 사용자 선택) */
-  --todo-bg: radial-gradient(500px 200px at 100% 0%, rgba(125, 211, 252, .25), transparent 70%),
-             linear-gradient(120deg, #172554, #1e3a8a 50%, #1d4e89);
-  --todo-glow: 0 12px 28px rgba(30, 58, 138, .25);
+  /* Dashboard '오늘 할 일' 바탕: 더 짙은 남색 그라데이션 (보라보다 차분하게, 2026-12-24 사용자 선택) */
+  --todo-bg: radial-gradient(500px 200px at 100% 0%, rgba(96, 165, 250, .18), transparent 70%),
+             linear-gradient(120deg, #0b1533, #13265c 55%, #173a73);
+  --todo-glow: 0 12px 28px rgba(11, 21, 51, .3);
 
   /* --- 바탕·글자 --- */
   --color-bg: #f4f6fb;          /* 화면 바탕 */
