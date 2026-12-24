@@ -24,10 +24,10 @@
   /* --- Dashboard '오늘 할 일' 카드 --- */
   --hero-bg: radial-gradient(500px 200px at 100% 0%, rgba(56, 189, 248, .35), transparent 70%),
              linear-gradient(120deg, #312e81, #4338ca 45%, #2563eb);
-  /* Dashboard '오늘 할 일' 바탕: 더 짙은 남색 그라데이션 (보라보다 차분하게, 2026-12-24 사용자 선택) */
-  --todo-bg: radial-gradient(500px 200px at 100% 0%, rgba(96, 165, 250, .18), transparent 70%),
-             linear-gradient(120deg, #0b1533, #13265c 55%, #173a73);
-  --todo-glow: 0 12px 28px rgba(11, 21, 51, .3);
+  /* Dashboard '오늘 할 일': 바깥은 '내 기기 현황'과 같은 카드 바탕, 안쪽 카드 4개만 또렷하게 (2026-12-24 사용자 요청) */
+  --todo-card-bg: #eef2f9;
+  --todo-card-border: #cfd8e8;
+  --todo-card-shadow: 0 2px 8px rgba(15, 23, 42, .08);
 
   /* --- 바탕·글자 --- */
   --color-bg: #f4f6fb;          /* 화면 바탕 */
@@ -66,7 +66,6 @@
   --tile-min-width: 160px;
   --notice-fg: #334155;          /* 타일 '통지 N건' 글자 */
   --notice-calm-bg: #eef2f7;     /* 정상 타일 위 '통지 N건' 바탕 */
-  --todo-dot: #e0e7ff;           /* 오늘 할 일 카드 점 (한 가지 색) */
 
   /* --- 차트 (js/components/svgChart.js) --- */
   --chart-1: #2563eb;   /* 기본 계열 / 시험성적서 */
@@ -162,6 +161,9 @@
   --tile-unknown-bg: #1f2937;
   --tile-unknown-fg: #9ca3af;
   --tile-unknown-border: #4b5563;
+  --todo-card-bg: #263449;
+  --todo-card-border: #3d4f6b;
+  --todo-card-shadow: 0 2px 10px rgba(0, 0, 0, .3);
   --notice-calm-bg: rgba(255, 255, 255, .08);
   --chart-1: #60a5fa;
   --chart-2: #c084fc;

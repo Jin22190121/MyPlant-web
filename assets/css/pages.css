@@ -11,18 +11,19 @@
 .dash-head .count-chips--summary { margin: 0; }
 .dash-top { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 18px; margin-bottom: 18px; }
 .dash-top .card { margin: 0; }
-.hero { display: flex; flex-direction: column; border-radius: 18px; padding: 18px 20px; color: #fff; background: var(--todo-bg); box-shadow: var(--todo-glow); }
+/* 오늘 할 일: 바깥 = '내 기기 현황'과 같은 카드 바탕, 안쪽 카드 = --todo-card-* (2026-12-24 사용자 요청) */
+.hero { display: flex; flex-direction: column; border-radius: var(--radius-lg); padding: var(--space-4) 18px; color: var(--color-text); background: var(--color-surface); border: 1px solid var(--color-border); box-shadow: var(--shadow-card); }
 .hero__head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: var(--fs-lg); }
-.hero__head a { color: #c7d2fe; font-size: var(--fs-sm); }
-.hero__total { font-size: 22px; font-weight: 900; margin-left: 4px; }
+.hero__head a { color: var(--color-primary); font-size: var(--fs-sm); }
+.hero__total { font-size: 22px; font-weight: 900; margin-left: 4px; color: var(--color-primary); }
 .hero__grid { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-.todo-card { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 12px; color: #fff !important;
-  background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); transition: background .12s, transform .12s; }
-.todo-card:hover { text-decoration: none; background: rgba(255, 255, 255, .17); transform: translateY(-1px); }
-.todo-card__label { display: flex; align-items: center; gap: 8px; font-size: var(--fs-sm); color: #e0e7ff; }
-.todo-card__label i { width: 8px; height: 8px; border-radius: 50%; background: var(--todo-dot); box-shadow: 0 0 10px var(--todo-dot); }
+.todo-card { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 12px; color: var(--color-text) !important;
+  background: var(--todo-card-bg); border: 1px solid var(--todo-card-border); box-shadow: var(--todo-card-shadow); transition: border-color .12s, transform .12s; }
+.todo-card:hover { text-decoration: none; border-color: var(--color-primary); transform: translateY(-1px); }
+.todo-card__label { display: flex; align-items: center; gap: 8px; font-size: var(--fs-sm); font-weight: 700; color: var(--color-text-muted); }
+.todo-card__label i { width: 8px; height: 8px; border-radius: 50%; background: var(--color-primary); }
 .todo-card__n { font-size: 30px; line-height: 1; font-weight: 900; font-variant-numeric: tabular-nums; }
-.todo-card__sub { font-size: var(--fs-xs); color: #c7d2fe; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.todo-card__sub { font-size: var(--fs-xs); color: var(--color-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .donut-card { display: grid; grid-template-columns: 124px 1fr; align-items: center; gap: 6px 18px; }
 .donut-card__title { grid-column: 1 / -1; margin: 0 0 2px; font-size: var(--fs-md); font-weight: 800; }
 .donut { width: 124px; height: 124px; }
