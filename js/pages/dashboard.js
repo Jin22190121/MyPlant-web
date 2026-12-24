@@ -26,7 +26,9 @@
     }).join('');
   }
 
-  /** 오늘 할 일 카드 4개 (이력 건 기준, js/components/caseUi.js 의 todo) */
+  /** 오늘 할 일 카드 4개 (이력 건 기준, js/components/caseUi.js 의 todo)
+   *  색은 아래 기기 타일과 같은 토큰 (2026-12-24 사용자 요청): 검토 대기 = 조치(빨강), 승인 대기·목표일 임박 = 주의(주황),
+   *  지속 모니터링·0건 = 정상(초록) */
   function todoCards(t, user, lead) {
     const ui = MP.components.caseUi;
     const md = (x) => ui.dt(x).slice(0, 5);
@@ -36,16 +38,16 @@
     const nPlan = appr.filter((c) => c.status === 'planApproval').length;
     const approver = !lead && ui.approverOf(user.id);
     const cards = [
-      { label: '검토 대기·검토 중', n: t.review.length, href: '#/cases?scope=mine',
+      { label: '검토 대기·검토 중', n: t.review.length, tone: 'alarm', href: '#/cases?scope=mine',
         sub: oldest ? `자동 생성 · 가장 오래된 건 ${md(oldest.firstAt)}` : '새로 생긴 건이 없습니다' },
-      { label: lead ? '내가 승인할 건' : '파트장 승인 대기', n: appr.length, href: lead ? '#/cases?scope=approve' : '#/cases?scope=mine',
+      { label: lead ? '내가 승인할 건' : '파트장 승인 대기', n: appr.length, tone: 'caution', href: lead ? '#/cases?scope=approve' : '#/cases?scope=mine',
         sub: appr.length ? `계획 ${nPlan} · 종결 ${appr.length - nPlan}${approver ? ` — ${approver.name} 파트장` : ''}` : '대기 중인 요청 없음' },
-      { label: '조치 목표일 임박 (7일)', n: t.dueSoon.length, href: '#/cases?scope=mine&status=inProgress',
+      { label: '조치 목표일 임박 (7일)', n: t.dueSoon.length, tone: 'caution', href: '#/cases?scope=mine&status=inProgress',
         sub: t.dueSoon.length ? t.dueSoon.slice(0, 2).map((c) => `${c.plan.type} ${ui.day(c.plan.due).slice(5).replace('-', '/')}`).join(' · ') : '임박한 조치 없음' },
-      { label: '지속 모니터링', n: t.monitor.length, href: '#/cases?scope=mine&status=monitor',
+      { label: '지속 모니터링', n: t.monitor.length, tone: 'normal', href: '#/cases?scope=mine&status=monitor',
         sub: t.monitor.length ? t.monitor.slice(0, 1).map((c) => `${eqShort(c)} ${c.tagItem} — ${ui.noAlarmDays(c)}일째 무경보`).join('') : '모니터링 중인 건 없음' },
     ];
-    return cards.map((c) => `<a class="todo-card" href="${c.href}">
+    return cards.map((c) => `<a class="todo-card todo-card--${c.n ? c.tone : 'normal'}" href="${c.href}">
       <span class="todo-card__label"><i></i>${esc(c.label)}</span>
       <b class="todo-card__n">${c.n}</b>
       <span class="todo-card__sub">${esc(c.sub)}</span></a>`).join('');

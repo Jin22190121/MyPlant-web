@@ -62,7 +62,6 @@
   --tile-min-width: 160px;
   --notice-fg: #334155;          /* 타일 '통지 N건' 글자 */
   --notice-calm-bg: #eef2f7;     /* 정상 타일 위 '통지 N건' 바탕 */
-  --todo-dot: var(--color-primary); /* 오늘 할 일 카드 점 (한 가지 색) */
 
   /* --- 차트 (js/components/svgChart.js) --- */
   --chart-1: #2563eb;   /* 기본 계열 / 시험성적서 */
