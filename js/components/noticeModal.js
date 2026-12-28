@@ -1,5 +1,5 @@
 /* =========================================================
-   noticeModal.js — 'CMTAS 통지조회' 팝업 (Dashboard 타일의 '통지 N건'을 누르면 열림, 2026-12-24 사용자 요청)
+   noticeModal.js — '통지조회' 팝업 (Dashboard 타일의 '통지 N건'을 누르면 열림, 2026-12-24 사용자 요청)
    * 위: 조회 조건 (발전소명 · 구분 '대상통지' · 기능위치) — 읽기 전용
    * 아래: 통지 표 14열 (번호 · 발전소명 · 통지번호 · 기능위치 · 기능위치명 · 설비번호 · 설비명 · 통지내역 ·
            통지발행일 · 통지완료일 · 고장부품(코드) · 고장부품내역 · 고장원인(코드) · 고장원인내역)
@@ -40,9 +40,9 @@
     close();
     const el = document.createElement('div');
     el.className = 'modal-backdrop';
-    el.innerHTML = `<div class="modal nt" role="dialog" aria-modal="true" aria-label="CMTAS 통지조회">
+    el.innerHTML = `<div class="modal nt" role="dialog" aria-modal="true" aria-label="통지조회">
       <div class="modal__head">
-        <div class="nt__title">${MP.components.icon('wrench', 18)}<b>CMTAS 통지조회</b></div>
+        <div class="nt__title">${MP.components.icon('wrench', 18)}<b>통지조회</b></div>
         <button class="btn btn--icon" data-act="close" title="닫기 (Esc)">✕</button>
       </div>
       <div class="nt__cond">

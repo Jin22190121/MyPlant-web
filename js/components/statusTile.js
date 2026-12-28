@@ -2,7 +2,7 @@
    statusTile.js — Dashboard 의 기기 상태 타일
    * 상태에 따라 색이 바뀜 (색은 tokens.css 의 --tile-* 토큰). 정상은 차분한 기본색, 주의·조치만 색 강조 (2026-12-24)
    * 왼쪽 위 = 상태 글자(정상·주의·조치), 오른쪽 위 = 운전 상태(운전중·정지·정비중)
-   * 오른쪽 아래 = '통지 N건' 버튼 → CMTAS 통지조회 팝업 (js/components/noticeModal.js, 2026-12-24 사용자 요청)
+   * 오른쪽 아래 = '통지 N건' 버튼 → 통지조회 팝업 (js/components/noticeModal.js, 2026-12-24 사용자 요청)
      (이력 건 수·'예측' 표시는 2026-12-24 사용자 요청으로 타일에서 뺌)
    * 타일(버튼 밖)을 누르면 상태감시 화면으로 이동 — 링크는 타일 전체를 덮는 .tile__link, 통지 버튼은 그 위에 놓임
    사용: statusTile({ id, name, status, opState, plantName, plantShort, notices })
@@ -19,7 +19,7 @@
       <span class="tile__top"><span class="tile__status">${statusLabel(code)}</span>${MP.components.opChip(opState)}</span>
       <span class="tile__name">${esc(name)}</span>
       <span class="tile__foot"><span class="tile__code">${esc(id)}</span>${plantName ? `<span class="tile__plant">${esc(plantName)}</span>` : ''}
-      ${notices === undefined ? '' : `<button type="button" class="tile__chip tile__notice ${notices ? '' : 'is-zero'}" data-notice="${esc(id)}" data-plant="${esc(plantShort)}" data-n="${notices}" title="CMTAS 통지조회 (${notices}건)">${MP.components.icon('wrench', 11)}통지 ${notices}건</button>`}</span>
+      ${notices === undefined ? '' : `<button type="button" class="tile__chip tile__notice ${notices ? '' : 'is-zero'}" data-notice="${esc(id)}" data-plant="${esc(plantShort)}" data-n="${notices}" title="통지조회 (${notices}건)">${MP.components.icon('wrench', 11)}통지 ${notices}건</button>`}</span>
     </div>`;
   };
 
